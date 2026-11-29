@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#081122" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="V10V" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link
+    rel="apple-touch-icon"
+    href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23081122'/%3E%3Crect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%237dd3fc' stroke-width='4'/%3E%3Ctext x='90' y='72' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='900'%3E%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%3C/text%3E%3Cdefs%3E%3ClinearGradient id='v10vGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%23ffd500'/%3E%3Cstop offset='100%25' stop-color='%23ffd500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='90' y='132' text-anchor='middle' fill='url(%23v10vGrad)' font-family='Arial,Helvetica,sans-serif' font-size='56' font-weight='900'%3EV10V%3C/text%3E%3C/svg%3E"
+  />
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%20V10V%20%E2%80%94%20%D0%9F%D0%95%D0%A0%D0%95%D0%92%D0%9E%D0%94%20%D0%9E%D0%A2%20%D0%9B%D0%98%D0%A6%D0%90%20%D0%9A%20%D0%9B%D0%98%D0%A6%D0%A3%22%2C%22short_name%22%3A%22V10V%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23081122%22%2C%22theme_color%22%3A%22%23081122%22%7D" />
+  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (Версия 1.3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Глубокая тёмно-синяя палитра и шрифт Arial во всех элементах (Версия 1.3) */
+    :root {
+      --navy-base: #081122;
+      --navy-panel: #0d1b36;
+      --navy-elev: #13264a;
+      --navy-border: #1e3a6e;
+      --navy-blue-sel: #1d4ed8;
+      --navy-blue-glow: #3b82f6;
+      --cyan-btn: #0ea5e9;
+      --cyan-hover: #38bdf8;
+      --green-btn: #16a34a;
+      --green-hover: #22c55e;
+      --red-stop: #dc2626;
+      --red-hover: #ef4444;
+      --sky-v10v: #5bc2f2;
+      --sun-v10v: #ffd500;
+      --text-main: #f4f7fc;
+      --text-muted: #9eb4d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--navy-base);
+      color: var(--text-main);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Стартовый экран */
+    #startScreen {
+      position: relative;
+      background: linear-gradient(180deg, #081122 0%, #0d1b36 52%, #081122 100%);
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    /* Угловой логотип «СПЕЦИАЛЬНО V10V» */
+    .floating-v10v-corner {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background-color: #081122;
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 6px 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 8px 22px rgba(4, 10, 24, 0.78), 0 0 12px rgba(125, 211, 252, 0.25);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .floating-v10v-corner.hidden-badge {
+      display: none !important;
+    }
+
+    .spec-word-white {
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .v10v-bicolor-letters {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, var(--sky-v10v) 0%, var(--sky-v10v) 50%, var(--sun-v10v) 50%, var(--sun-v10v) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-shell {
+      width: 100%;
+      max-width: 560px;
+      background-color: var(--navy-panel);
+      border: 1px solid var(--navy-border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(4, 10, 24, 0.82);
+    }
+
+    .header-banner {
+      background-color: var(--navy-base);
+      border: 1px solid var(--navy-border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 18px;
+    }
+
+    /* Крупный белый заголовок «ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ» */
+    .edition-title-center-white {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .sides-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .side-box {
+      background-color: var(--navy-elev);
+      border: 1px solid var(--navy-border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .side-heading {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .lang-choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lang-choice-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--navy-border);
+      background-color: var(--navy-base);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-choice-btn.selected-blue {
+      background-color: var(--navy-blue-sel);
+      border-color: var(--navy-blue-glow);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+    }
+
+    .start-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 360px;
+      padding: 15px 22px;
+      border: 1px solid #4ade80;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green-btn), var(--green-hover));
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.55), 0 8px 22px rgba(22, 163, 74, 0.5);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .start-btn:hover {
+      filter: brightness(1.07);
+    }
+
+    .start-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Экран разговора 50/50 */
+    #chatScreen {
+      position: relative;
+      background-color: var(--navy-base);
+    }
+
+    .half-panel {
+      flex: 1 1 0%;
+      min-height: 0;
+      height: 50%;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px;
+      gap: 6px;
+      background-color: var(--navy-panel);
+      transition: transform 0.25s ease;
+    }
+
+    .lang-speaker-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--navy-elev);
+      border: 1px solid var(--navy-border);
+      border-radius: 11px;
+      padding: 7px 11px;
+      min-height: 46px;
+    }
+
+    .header-left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-badge-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      min-width: 0;
+    }
+
+    .lang-flag-icon {
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .lang-select-50 {
+      background-color: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      padding: 0 2px;
+      max-width: 155px;
+    }
+
+    .lang-select-50 option {
+      background-color: var(--navy-panel);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Плавный 5-секундный индикатор паузы (requestAnimationFrame) */
+    .countdown-meter {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--navy-base);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      min-width: 96px;
+      flex-shrink: 0;
+    }
+
+    .countdown-meter.active {
+      display: inline-flex;
+    }
+
+    .countdown-num {
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+      text-align: right;
+      color: #22c55e;
+      will-change: opacity, color;
+    }
+
+    .countdown-track {
+      position: relative;
+      width: 52px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background-color: #22c55e;
+      will-change: width, background-color, opacity;
+    }
+
+    /* Голубая кнопка «Озвучить» с белым значком динамика */
+    .speak-header-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 13px;
+      min-height: 36px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--cyan-btn);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .speak-header-btn:hover {
+      background-color: var(--cyan-hover);
+    }
+
+    .speak-header-btn:active {
+      transform: scale(0.97);
+    }
+
+    .speak-header-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Компактная статусная строка панели при ошибках или подсказках */
+    .panel-status-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: rgba(8, 17, 34, 0.92);
+      border: 1px solid #335c9e;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #bae6fd;
+      line-height: 1.25;
+    }
+
+    .panel-status-strip.visible {
+      display: flex;
+    }
+
+    .panel-status-strip.is-error {
+      border-color: #ef4444;
+      background-color: rgba(69, 10, 10, 0.78);
+      color: #fecaca;
+    }
+
+    /* Лента сообщений */
+    .msg-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px;
+      user-select: text;
+    }
+
+    .msg-line {
+      background-color: var(--navy-elev);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    /* Единственное нижнее жёлтое окно живого распознавания речи с локализованной подписью */
+    .speech-preview {
+      min-height: 54px;
+      max-height: 52%;
+      overflow-y: auto;
+      text-align: left;
+      background-color: #191a09;
+      border: 2px solid #eab308;
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .speech-preview.active-yellow-box {
+      display: flex;
+    }
+
+    .live-lang-caption-yellow {
+      font-size: 13px;
+      font-weight: 800;
+      color: #facc15;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .live-signal-meter {
+      display: inline-block;
+      width: 44px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: rgba(250, 204, 21, 0.22);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .live-signal-fill {
+      display: block;
+      width: 8%;
+      height: 100%;
+      background-color: #facc15;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .live-transcript-yellow {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #facc15;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    /* Нижняя строка: текстовое поле, зелёная кнопка «Готово» и кнопка микрофона */
+    .bottom-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 0;
+    }
+
+    .left-write-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .text-in {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--navy-border);
+      background-color: var(--navy-base);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      outline: none;
+      user-select: text;
+    }
+
+    .text-in:focus {
+      border-color: var(--cyan-btn);
+    }
+
+    .done-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 110px;
+      height: 40px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 11px;
+      background-color: var(--green-btn);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .done-btn:hover {
+      background-color: var(--green-hover);
+    }
+
+    .done-btn:active {
+      transform: scale(0.98);
+    }
+
+    .mic-blue-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 110px;
+      height: 40px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 11px;
+      background-color: var(--cyan-btn);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .mic-blue-btn:hover {
+      background-color: var(--cyan-hover);
+    }
+
+    .mic-blue-btn.active-mic {
+      background-color: var(--red-stop);
+    }
+
+    .mic-blue-btn.active-mic:hover {
+      background-color: var(--red-hover);
+    }
+
+    .mic-blue-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Центральная консоль между панелями 50/50 (без кнопки замочка) */
+    .center-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background-color: var(--navy-base);
+      border-top: 1px solid var(--navy-border);
+      border-bottom: 1px solid var(--navy-border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .c-btn {
+      min-width: 72px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      border-radius: 9px;
+      background-color: var(--navy-elev);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      line-height: 1;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .c-btn:hover {
+      background-color: #193261;
+    }
+
+    .c-btn.active-toggle {
+      background-color: #2563eb;
+      border-color: #93c5fd;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.8), inset 0 0 6px rgba(255, 255, 255, 0.25);
+    }
+
+    .c-btn.clear-flash-red {
+      background-color: var(--red-stop);
+      border-color: var(--red-hover);
+      color: #ffffff;
+    }
+
+    /* Модальное окно «Меню» со словарями и стрелками направления ↕ */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 10, 24, 0.82);
+      z-index: 70;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background-color: var(--navy-panel);
+      border: 1px solid var(--navy-border);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--text-main);
+      box-shadow: 0 22px 48px rgba(3, 8, 20, 0.85);
+    }
+
+    .m-row {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .m-row input[type="text"] {
+      flex: 1;
+      min-width: 120px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--navy-border);
+      background-color: var(--navy-base);
+      color: var(--text-main);
+      font-size: 13px;
+      user-select: text;
+    }
+
+    .m-btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--cyan-btn);
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .m-btn:hover {
+      background-color: var(--cyan-hover);
+    }
+
+    .m-btn.alt {
+      background-color: var(--navy-elev);
+      border: 1px solid var(--navy-border);
+    }
+
+    .m-btn.alt:hover {
+      background-color: #193261;
+    }
+
+    .modal-status-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #86efac;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .sides-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .lang-select-50 {
+        font-size: 14px;
+        max-width: 110px;
+      }
+
+      .countdown-meter {
+        min-width: 82px;
+        padding: 3px 6px;
+      }
+
+      .countdown-track {
+        width: 38px;
+      }
+
+      .done-btn,
+      .mic-blue-btn {
+        width: 94px;
+        padding: 0 8px;
+        font-size: 13px;
+      }
+
+      .msg-line {
+        font-size: 20px;
+      }
+
+      .live-transcript-yellow {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body data-version="Версия 1.3">
+  <!-- Логотип «СПЕЦИАЛЬНО V10V» -->
+  <div class="floating-v10v-corner" id="floatingV10vBadge" aria-label="СПЕЦИАЛЬНО V10V">
+    <span class="spec-word-white">СПЕЦИАЛЬНО</span>
+    <span class="v10v-bicolor-letters">V10V</span>
+  </div>
+
+  <!-- 1. Стартовый экран (Версия 1.3) -->
+  <section id="startScreen" class="screen active">
+    <div class="start-shell">
+      <div class="header-banner">
+        <div class="edition-title-center-white">ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ</div>
+      </div>
+
+      <div class="sides-grid">
+        <div class="side-box">
+          <div class="side-heading">Язык А (Я)</div>
+          <div class="lang-choice-list" id="myLangButtons">
+            <button type="button" class="lang-choice-btn selected-blue" data-lang="uk">🇺🇦 uk · Українська</button>
+            <button type="button" class="lang-choice-btn" data-lang="ru">🇷🇺 ru · Русский</button>
+            <button type="button" class="lang-choice-btn" data-lang="en">🇬🇧 en · English</button>
+            <button type="button" class="lang-choice-btn" data-lang="nl">🇳🇱 nl · Nederlands</button>
+            <button type="button" class="lang-choice-btn" data-lang="pl">🇵🇱 pl · Polski</button>
+          </div>
+        </div>
+
+        <div class="side-box">
+          <div class="side-heading">Язык Б (Собеседник)</div>
+          <div class="lang-choice-list" id="partnerLangButtons">
+            <button type="button" class="lang-choice-btn" data-lang="uk">🇺🇦 uk · Українська</button>
+            <button type="button" class="lang-choice-btn" data-lang="ru">🇷🇺 ru · Русский</button>
+            <button type="button" class="lang-choice-btn selected-blue" data-lang="en">🇬🇧 en · English</button>
+            <button type="button" class="lang-choice-btn" data-lang="nl">🇳🇱 nl · Nederlands</button>
+            <button type="button" class="lang-choice-btn" data-lang="pl">🇵🇱 pl · Polski</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="btnStart" class="start-btn">Начать перевод</button>
+    </div>
+  </section>
+
+  <!-- 2. Экран разговора 50/50 (Версия 1.3) -->
+  <section id="chatScreen" class="screen">
+    <!-- Верхняя панель: собеседник -->
+    <div class="half-panel half-top" id="panelTop">
+      <div class="lang-speaker-strip">
+        <div class="header-left-group">
+          <span class="lang-badge-left">
+            <span class="lang-flag-icon" id="flagTop">🇬🇧</span>
+            <select class="lang-select-50" id="selTop" aria-label="Язык Б">
+              <option value="uk">Українська</option>
+              <option value="ru">Русский</option>
+              <option value="en" selected>English</option>
+              <option value="nl">Nederlands</option>
+              <option value="pl">Polski</option>
+            </select>
+          </span>
+        </div>
+
+        <div class="header-right-group">
+          <div class="countdown-meter" id="timerTop" aria-label="Таймер паузы 5 секунд">
+            <span class="countdown-num" id="timerNumTop">5.0</span>
+            <div class="countdown-track">
+              <div class="countdown-fill" id="timerBarTop"></div>
+            </div>
+          </div>
+
+          <button type="button" class="speak-header-btn" id="btnSpeakTop" title="Speak">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="lblSpeakTop">Speak</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-status-strip" id="statusTop">
+        <span id="statusTextTop"></span>
+      </div>
+
+      <div class="msg-list" id="feedTop"></div>
+
+      <!-- Единственное нижнее жёлтое окно живого распознавания речи с локализованной подписью -->
+      <div class="speech-preview" id="liveTop">
+        <div class="live-lang-caption-yellow">
+          <span id="liveCaptionTop"></span>
+          <span class="live-signal-meter" aria-hidden="true"><span class="live-signal-fill" id="sigTop"></span></span>
+        </div>
+        <div class="live-transcript-yellow" id="liveTextTop"></div>
+      </div>
+
+      <div class="bottom-action-row">
+        <div class="left-write-group">
+          <input type="text" class="text-in" id="inTop" placeholder="Write here..." />
+          <button type="button" class="done-btn" id="btnDoneTop">Done</button>
+        </div>
+        <button type="button" class="mic-blue-btn" id="btnMicTop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+          <span id="lblMicTop">Speak</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Центральная консоль между панелями 50/50 (без кнопки замочка) -->
+    <div class="center-bar" id="centerConsole">
+      <!-- Кнопка «Назад»: только жирная стрелочка без текста -->
+      <button type="button" class="c-btn" id="btnBack" title="Назад" aria-label="Назад">
+        <svg width="24" height="18" viewBox="0 0 28 20" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="25" y1="10" x2="4" y2="10"></line>
+          <polyline points="12 2 4 10 12 18"></polyline>
+        </svg>
+      </button>
+
+      <!-- Кнопка «Меню» со словарями и стрелками направления ↕ -->
+      <button type="button" class="c-btn" id="btnMenu" title="Меню, словари и направления">
+        <span>Меню</span>
+      </button>
+
+      <!-- Кнопка разворота верхней панели «180°» -->
+      <button type="button" class="c-btn" id="btnRotate" title="Развернуть верхнюю панель на 180°">
+        <span>180°</span>
+      </button>
+
+      <!-- Кнопка очистки лент -->
+      <button type="button" class="c-btn" id="btnClear" title="Очистить сообщения">
+        <span>Очистить</span>
+      </button>
+    </div>
+
+    <!-- Нижняя панель: Я -->
+    <div class="half-panel" id="panelBot">
+      <div class="lang-speaker-strip">
+        <div class="header-left-group">
+          <span class="lang-badge-left">
+            <span class="lang-flag-icon" id="flagBot">🇺🇦</span>
+            <select class="lang-select-50" id="selBot" aria-label="Язык А">
+              <option value="uk" selected>Українська</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+              <option value="nl">Nederlands</option>
+              <option value="pl">Polski</option>
+            </select>
+          </span>
+        </div>
+
+        <div class="header-right-group">
+          <div class="countdown-meter" id="timerBot" aria-label="Таймер паузы 5 секунд">
+            <span class="countdown-num" id="timerNumBot">5.0</span>
+            <div class="countdown-track">
+              <div class="countdown-fill" id="timerBarBot"></div>
+            </div>
+          </div>
+
+          <button type="button" class="speak-header-btn" id="btnSpeakBot" title="Озвучити">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="lblSpeakBot">Озвучити</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-status-strip" id="statusBot">
+        <span id="statusTextBot"></span>
+      </div>
+
+      <div class="msg-list" id="feedBot"></div>
+
+      <!-- Единственное нижнее жёлтое окно речи с локализованной подписью -->
+      <div class="speech-preview" id="liveBot">
+        <div class="live-lang-caption-yellow">
+          <span id="liveCaptionBot"></span>
+          <span class="live-signal-meter" aria-hidden="true"><span class="live-signal-fill" id="sigBot"></span></span>
+        </div>
+        <div class="live-transcript-yellow" id="liveTextBot"></div>
+      </div>
+
+      <div class="bottom-action-row">
+        <div class="left-write-group">
+          <input type="text" class="text-in" id="inBot" placeholder="Писати тут..." />
+          <button type="button" class="done-btn" id="btnDoneBot">Готово</button>
+        </div>
+        <button type="button" class="mic-blue-btn" id="btnMicBot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+          <span id="lblMicBot">Говорити</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Модальное окно «Меню» (словари, пары языков и стрелки направления ↕) -->
+  <div class="modal-bg" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
+    <div class="modal-box">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · Версия 1.3 · Словари и направления</h3>
+        <button type="button" class="m-btn alt" id="btnCloseMenu">Закрыть</button>
+      </div>
+
+      <div class="m-row">
+        <button type="button" class="m-btn" id="btnSwapUpDown" title="Поменять направления языков вверх-вниз">
+          <span>↕</span>
+          <span>Поменять направление (А ↔ Б)</span>
+        </button>
+        <button type="button" class="m-btn alt" id="btnMenuFlip180">
+          <span>180°</span>
+          <span>Разворот панели</span>
+        </button>
+      </div>
+
+      <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Направления словарей (5 языков: uk, ru, en, nl, pl)</div>
+      <div id="dictDirectionsGrid" class="grid grid-cols-2 gap-1.5 text-xs mb-2"></div>
+
+      <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Пользовательский словарь</div>
+      <div class="m-row">
+        <input type="text" id="dictSrcIn" placeholder="Исходная фраза" />
+        <input type="text" id="dictDstIn" placeholder="Перевод" />
+        <button type="button" class="m-btn" id="btnAddDict">Добавить</button>
+      </div>
+
+      <div class="m-row">
+        <button type="button" class="m-btn alt" id="btnExportJson">JSON</button>
+        <button type="button" class="m-btn alt" id="btnExportCsv">CSV</button>
+        <label class="m-btn alt cursor-pointer">
+          Импорт <input type="file" id="importDictFile" accept=".json,.csv" hidden />
+        </label>
+      </div>
+
+      <div id="menuStatusMsg" class="modal-status-msg"></div>
+      <div id="dictEntriesList" class="text-xs mt-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3
+    // =========================================================================
+    const APP_VERSION = "Версия 1.3";
+
+    const LANGS = {
+      uk: {
+        flag: "🇺🇦",
+        name: "Українська",
+        bcp47: "uk-UA",
+        locales: ["uk-UA", "uk"],
+        write: "Писати тут...",
+        done: "Готово",
+        mic: "Говорити",
+        stop: "Стоп",
+        speak: "Озвучити",
+        listenWord: "Слухаю…"
+      },
+      ru: {
+        flag: "🇷🇺",
+        name: "Русский",
+        bcp47: "ru-RU",
+        locales: ["ru-RU", "ru"],
+        write: "Писать тут...",
+        done: "Готово",
+        mic: "Говорить",
+        stop: "Стоп",
+        speak: "Озвучить",
+        listenWord: "Слушаю…"
+      },
+      en: {
+        flag: "🇬🇧",
+        name: "English",
+        bcp47: "en-US",
+        locales: ["en-US", "en-GB", "en"],
+        write: "Write here...",
+        done: "Done",
+        mic: "Speak",
+        stop: "Stop",
+        speak: "Speak",
+        listenWord: "Listening…"
+      },
+      nl: {
+        flag: "🇳🇱",
+        name: "Nederlands",
+        bcp47: "nl-NL",
+        locales: ["nl-NL", "nl-BE", "nl"],
+        write: "Schrijf hier...",
+        done: "Klaar",
+        mic: "Spreek",
+        stop: "Stop",
+        speak: "Uitspreken",
+        listenWord: "Luisteren…"
+      },
+      pl: {
+        flag: "🇵🇱",
+        name: "Polski",
+        bcp47: "pl-PL",
+        locales: ["pl-PL", "pl"],
+        write: "Pisz tutaj...",
+        done: "Gotowe",
+        mic: "Mów",
+        stop: "Stop",
+        speak: "Odsłuchaj",
+        listenWord: "Słucham…"
+      }
+    };
+
+    const BUILTIN_PHRASES = {
+      "привіт": { ru: "Привет", en: "Hello", nl: "Hallo", pl: "Cześć" },
+      "привет": { uk: "Привіт", en: "Hello", nl: "Hallo", pl: "Cześć" },
+      "hello": { uk: "Привіт", ru: "Привет", nl: "Hallo", pl: "Cześć" },
+      "hallo": { uk: "Привіт", ru: "Привет", en: "Hello", pl: "Cześć" },
+      "cześć": { uk: "Привіт", ru: "Привет", en: "Hello", nl: "Hallo" },
+      "як справи?": { ru: "Как дела?", en: "How are you?", nl: "Hoe gaat het?", pl: "Jak się masz?" },
+      "как дела?": { uk: "Як справи?", en: "How are you?", nl: "Hoe gaat het?", pl: "Jak się masz?" },
+      "дякую": { ru: "Спасибо", en: "Thank you", nl: "Dank je", pl: "Dziękuję" },
+      "спасибо": { uk: "Дякую", en: "Thank you", nl: "Dank je", pl: "Dziękuję" },
+      "thank you": { uk: "Дякую", ru: "Спасибо", nl: "Dank je", pl: "Dziękuję" },
+      "dank je": { uk: "Дякую", ru: "Спасибо", en: "Thank you", pl: "Dziękuję" },
+      "dziękuję": { uk: "Дякую", ru: "Спасибо", en: "Thank you", nl: "Dank je" },
+      "так": { ru: "Да", en: "Yes", nl: "Ja", pl: "Tak" },
+      "да": { uk: "Так", en: "Yes", nl: "Ja", pl: "Tak" },
+      "ja": { uk: "Так", ru: "Да", en: "Yes", pl: "Tak" },
+      "ні": { ru: "Нет", en: "No", nl: "Nee", pl: "Nie" },
+      "нет": { uk: "Ні", en: "No", nl: "Nee", pl: "Nie" }
+    };
+
+    function loadUserDictionary() {
+      try {
+        const raw = localStorage.getItem("v10v_face2face_dict_v1_3");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveUserDictionary(items) {
+      try {
+        localStorage.setItem("v10v_face2face_dict_v1_3", JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    const state = {
+      version: APP_VERSION,
+      myLang: "uk",
+      partnerLang: "en",
+      flipTop180: false,
+      userDict: loadUserDictionary()
+    };
+
+    let whoSpeaking = null;
+
+    // =========================================================================
+    // 2. СТАТУСНАЯ СТРОКА ПАНЕЛЕЙ И СИНХРОНИЗАЦИЯ ИНТЕРФЕЙСА 50/50
+    // =========================================================================
+    function setPanelStatus(side, text, mode = "info") {
+      const strip = document.getElementById(side === "bot" ? "statusBot" : "statusTop");
+      const label = document.getElementById(side === "bot" ? "statusTextBot" : "statusTextTop");
+      if (!strip || !label) return;
+
+      const clean = (text || "").trim();
+      if (!clean) {
+        label.textContent = "";
+        strip.classList.remove("visible", "is-error");
+        return;
+      }
+
+      label.textContent = clean;
+      strip.classList.add("visible");
+      strip.classList.toggle("is-error", mode === "error");
+    }
+
+    function clearPanelStatus(side) {
+      setPanelStatus(side, "", "info");
+    }
+
+    function syncBadgeVisibility() {
+      const badge = document.getElementById("floatingV10vBadge");
+      const onStart = document.getElementById("startScreen").classList.contains("active");
+      if (badge) {
+        badge.classList.toggle("hidden-badge", !onStart);
+      }
+    }
+
+    function highlightStartLanguages() {
+      document.querySelectorAll("#myLangButtons .lang-choice-btn").forEach((btn) => {
+        btn.classList.toggle("selected-blue", btn.dataset.lang === state.myLang);
+      });
+      document.querySelectorAll("#partnerLangButtons .lang-choice-btn").forEach((btn) => {
+        btn.classList.toggle("selected-blue", btn.dataset.lang === state.partnerLang);
+      });
+    }
+
+    function syncControlsVisualState() {
+      const btnRotate = document.getElementById("btnRotate");
+      if (btnRotate) {
+        btnRotate.classList.toggle("active-toggle", state.flipTop180);
+      }
+    }
+
+    function syncPanels() {
+      const botCode = document.getElementById("selBot").value || state.myLang;
+      const topCode = document.getElementById("selTop").value || state.partnerLang;
+      const bot = LANGS[botCode] || LANGS.uk;
+      const top = LANGS[topCode] || LANGS.en;
+
+      document.getElementById("flagBot").textContent = bot.flag;
+      document.getElementById("selBot").value = botCode;
+      document.getElementById("inBot").placeholder = bot.write;
+      document.getElementById("btnDoneBot").textContent = bot.done;
+      document.getElementById("lblMicBot").textContent = whoSpeaking === "bot" ? bot.stop : bot.mic;
+      document.getElementById("lblSpeakBot").textContent = bot.speak;
+      document.getElementById("btnSpeakBot").title = bot.speak;
+
+      document.getElementById("flagTop").textContent = top.flag;
+      document.getElementById("selTop").value = topCode;
+      document.getElementById("inTop").placeholder = top.write;
+      document.getElementById("btnDoneTop").textContent = top.done;
+      document.getElementById("lblMicTop").textContent = whoSpeaking === "top" ? top.stop : top.mic;
+      document.getElementById("lblSpeakTop").textContent = top.speak;
+      document.getElementById("btnSpeakTop").title = top.speak;
+
+      // При нажатии «180°» верхний собеседник разворачивается к пользователю (0deg), при отжатии — обратно напротив (180deg)
+      document.getElementById("panelTop").style.transform = state.flipTop180 ? "rotate(0deg)" : "rotate(180deg)";
+      syncControlsVisualState();
+    }
+
+    function clearBothFeeds() {
+      document.getElementById("feedBot").innerHTML = "";
+      document.getElementById("feedTop").innerHTML = "";
+      hideYellowBox("bot");
+      hideYellowBox("top");
+      clearPanelStatus("bot");
+      clearPanelStatus("top");
+      document.getElementById("inBot").value = "";
+      document.getElementById("inTop").value = "";
+    }
+
+    // =========================================================================
+    // 3. ОЗВУЧКА ПЕРЕВОДА (SPEECHSYNTHESIS + РЕЗЕРВНЫЙ АУДИО-ПОТОК)
+    // =========================================================================
+    let currentUtterance = null;
+    let currentFallbackAudio = null;
+    let fallbackTimer = null;
+    let voicesCache = [];
+
+    function clearFallbackTimer() {
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    }
+
+    function stopSpeech() {
+      clearFallbackTimer();
+      if (currentFallbackAudio) {
+        try {
+          currentFallbackAudio.pause();
+          currentFallbackAudio.src = "";
+        } catch (_) {}
+        currentFallbackAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      currentUtterance = null;
+    }
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        const list = window.speechSynthesis.getVoices();
+        if (Array.isArray(list) && list.length > 0) {
+          voicesCache = list;
+        }
+      } catch (_) {}
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      try {
+        window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+      } catch (_) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+
+    function selectVoiceForLang(langCode) {
+      loadVoices();
+      const cfg = LANGS[langCode] || LANGS.ru;
+      const locales = cfg.locales || [cfg.bcp47];
+      if (!voicesCache.length) return null;
+
+      for (const loc of locales) {
+        const exact = voicesCache.find((v) => v.lang && v.lang.toLowerCase() === loc.toLowerCase());
+        if (exact) return exact;
+      }
+      return voicesCache.find((v) => v.lang && v.lang.toLowerCase().startsWith(langCode.toLowerCase())) || null;
+    }
+
+    function splitChunks(text, maxLen) {
+      if (text.length <= maxLen) return [text];
+      const words = text.split(/\s+/);
+      const chunks = [];
+      let cur = "";
+      for (const w of words) {
+        if ((cur + " " + w).trim().length > maxLen) {
+          if (cur) chunks.push(cur.trim());
+          cur = w;
+        } else {
+          cur = (cur + " " + w).trim();
+        }
+      }
+      if (cur) chunks.push(cur.trim());
+      return chunks;
+    }
+
+    function playFallbackAudio(text, langCode) {
+      try {
+        const chunks = splitChunks(text, 180);
+        let idx = 0;
+        const next = () => {
+          if (idx >= chunks.length) {
+            currentFallbackAudio = null;
+            return;
+          }
+          const part = chunks[idx++];
+          const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(part)}`;
+          const audio = new Audio(url);
+          currentFallbackAudio = audio;
+          audio.onended = next;
+          audio.onerror = () => {
+            currentFallbackAudio = null;
+          };
+          audio.play().catch(() => {
+            currentFallbackAudio = null;
+          });
+        };
+        next();
+      } catch (_) {
+        currentFallbackAudio = null;
+      }
+    }
+
+    function speakText(text, langCode) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+
+      stopSpeech();
+
+      const cfg = LANGS[langCode] || LANGS.ru;
+      const voice = selectVoiceForLang(langCode);
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.resume();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = voice ? voice.lang : cfg.bcp47;
+          if (voice) utter.voice = voice;
+          utter.rate = 0.98;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+
+          currentUtterance = utter;
+          let started = false;
+
+          utter.onstart = () => {
+            started = true;
+            clearFallbackTimer();
+          };
+          utter.onend = () => {
+            clearFallbackTimer();
+            if (currentUtterance === utter) currentUtterance = null;
+          };
+          utter.onerror = () => {
+            clearFallbackTimer();
+            if (currentUtterance === utter) currentUtterance = null;
+            if (navigator.onLine !== false) {
+              playFallbackAudio(clean, langCode);
+            }
+          };
+
+          window.speechSynthesis.speak(utter);
+
+          fallbackTimer = setTimeout(() => {
+            fallbackTimer = null;
+            if (!started && currentUtterance === utter) {
+              try {
+                window.speechSynthesis.cancel();
+              } catch (_) {}
+              currentUtterance = null;
+              if (navigator.onLine !== false) {
+                playFallbackAudio(clean, langCode);
+              }
+            }
+          }, 800);
+          return;
+        } catch (_) {}
+      }
+
+      if (navigator.onLine !== false) {
+        playFallbackAudio(clean, langCode);
+      }
+    }
+
+    function speakLatest(side) {
+      const feedId = side === "bot" ? "feedBot" : "feedTop";
+      const langCode = side === "bot" ? document.getElementById("selBot").value : document.getElementById("selTop").value;
+      const latest = document.querySelector(`#${feedId} .msg-line`);
+      if (!latest || !latest.textContent.trim()) return;
+      speakText(latest.textContent.trim(), langCode);
+    }
+
+    // =========================================================================
+    // 4. ПЕРЕВОД С ТАЙМАУТАМИ ABORTCONTROLLER И ОБНОВЛЕНИЕ ЛЕНТ
+    // =========================================================================
+    function lookupLocalPhrase(text, fromLang, toLang) {
+      if (fromLang === toLang) return text;
+      const key = text.trim().toLowerCase();
+
+      for (const item of state.userDict) {
+        if (item.src && item.src.trim().toLowerCase() === key && item.dst) return item.dst.trim();
+        if (item.dst && item.dst.trim().toLowerCase() === key && item.src) return item.src.trim();
+      }
+
+      if (BUILTIN_PHRASES[key] && BUILTIN_PHRASES[key][toLang]) {
+        return BUILTIN_PHRASES[key][toLang];
+      }
+      return null;
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller
+        ? setTimeout(() => {
+            try {
+              controller.abort();
+            } catch (_) {}
+          }, timeoutMs)
+        : null;
+
+      try {
+        const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        if (timer !== null) clearTimeout(timer);
+      }
+    }
+
+    async function translatePhrase(text, fromLang, toLang) {
+      const clean = (text || "").trim();
+      if (!clean) return "";
+      if (fromLang === toLang) return clean;
+
+      const localMatch = lookupLocalPhrase(clean, fromLang, toLang);
+      if (localMatch) return localMatch;
+
+      if (navigator.onLine !== false) {
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(fromLang)}|${encodeURIComponent(toLang)}`;
+        const mmJson = await fetchJsonWithTimeout(mmUrl, 4500);
+        const mmOut = mmJson && mmJson.responseData && mmJson.responseData.translatedText;
+        if (typeof mmOut === "string" && mmOut.trim()) return mmOut.trim();
+
+        const lingvaUrl = `https://lingva.ml/api/v1/${encodeURIComponent(fromLang)}/${encodeURIComponent(toLang)}/${encodeURIComponent(clean)}`;
+        const lingvaJson = await fetchJsonWithTimeout(lingvaUrl, 4500);
+        if (lingvaJson && typeof lingvaJson.translation === "string" && lingvaJson.translation.trim()) {
+          return lingvaJson.translation.trim();
+        }
+      }
+
+      return clean;
+    }
+
+    function appendToFeed(feedId, text) {
+      const feed = document.getElementById(feedId);
+      if (!feed || !text) return;
+      const div = document.createElement("div");
+      div.className = "msg-line";
+      div.textContent = text;
+      feed.prepend(div);
+      feed.scrollTop = 0;
+    }
+
+    async function commitAndTranslate(side, rawText, shouldSpeak = true) {
+      const clean = (rawText || "").trim();
+      if (!clean) {
+        hideYellowBox(side);
+        return;
+      }
+
+      if (side === "bot") {
+        document.getElementById("inBot").value = "";
+      } else {
+        document.getElementById("inTop").value = "";
+      }
+      hideYellowBox(side);
+
+      const fromLang = side === "bot" ? document.getElementById("selBot").value : document.getElementById("selTop").value;
+      const toLang = side === "bot" ? document.getElementById("selTop").value : document.getElementById("selBot").value;
+      const translated = await translatePhrase(clean, fromLang, toLang);
+
+      if (side === "bot") {
+        appendToFeed("feedBot", clean);
+        appendToFeed("feedTop", translated);
+      } else {
+        appendToFeed("feedTop", clean);
+        appendToFeed("feedBot", translated);
+      }
+
+      if (shouldSpeak && translated) {
+        speakText(translated, toLang);
+      }
+    }
+
+    // =========================================================================
+    // 5. ПЛАВНЫЙ 5-СЕКУНДНЫЙ ТАЙМЕР ПАУЗЫ (REQUESTANIMATIONFRAME),
+    //    МОНИТОР АУДИОСИГНАЛА И НЕПРЕРЫВНОЕ РАСПОЗНАВАНИЕ РЕЧИ (5 ЯЗЫКОВ)
+    // =========================================================================
+    const PAUSE_DURATION_MS = 5000;
+
+    let recognizer = null;
+    let committedSegments = [];
+    let interimText = "";
+    let sessionToken = 0;
+    let stoppingMic = false;
+    let restartTimer = null;
+    let startDelayTimer = null;
+    let restartAttempts = 0;
+
+    // Отслеживание состояния разрешения на микрофон (чтобы запрашивать доступ строго один раз и не сворачивать окно)
+    let micPermissionGranted = false;
+    try {
+      if (localStorage.getItem("v10v_mic_granted") === "1") {
+        micPermissionGranted = true;
+      }
+    } catch (_) {}
+
+    if (navigator.permissions && typeof navigator.permissions.query === "function") {
+      try {
+        navigator.permissions
+          .query({ name: "microphone" })
+          .then((status) => {
+            if (status.state === "granted") {
+              micPermissionGranted = true;
+              try {
+                localStorage.setItem("v10v_mic_granted", "1");
+              } catch (_) {}
+            } else if (status.state === "denied") {
+              micPermissionGranted = false;
+            }
+            status.onchange = () => {
+              micPermissionGranted = status.state === "granted";
+              try {
+                if (micPermissionGranted) {
+                  localStorage.setItem("v10v_mic_granted", "1");
+                } else {
+                  localStorage.removeItem("v10v_mic_granted");
+                }
+              } catch (_) {}
+            };
+          })
+          .catch(() => {});
+      } catch (_) {}
+    }
+
+    let audioCtx = null;
+    let analyserNode = null;
+    let meterStream = null;
+    let meterRafId = null;
+
+    let rafId = null;
+    let lastRafTime = 0;
+    let smoothRemainingMs = PAUSE_DURATION_MS;
+    let targetRemainingMs = PAUSE_DURATION_MS;
+    let lastSpeechDampTime = 0;
+    let countdownSide = null;
+    let countdownToken = 0;
+    let autoCommitted = false;
+
+    function clearTimers() {
+      if (restartTimer !== null) {
+        clearTimeout(restartTimer);
+        restartTimer = null;
+      }
+      if (startDelayTimer !== null) {
+        clearTimeout(startDelayTimer);
+        startDelayTimer = null;
+      }
+    }
+
+    function stopSignalMeter() {
+      if (meterRafId !== null) {
+        cancelAnimationFrame(meterRafId);
+        meterRafId = null;
+      }
+      if (meterStream) {
+        try {
+          meterStream.getTracks().forEach((tr) => {
+            try {
+              tr.stop();
+            } catch (_) {}
+          });
+        } catch (_) {}
+        meterStream = null;
+      }
+      analyserNode = null;
+      if (audioCtx) {
+        try {
+          audioCtx.close().catch(() => {});
+        } catch (_) {}
+        audioCtx = null;
+      }
+      const sigBot = document.getElementById("sigBot");
+      const sigTop = document.getElementById("sigTop");
+      if (sigBot) sigBot.style.width = "8%";
+      if (sigTop) sigTop.style.width = "8%";
+    }
+
+    function startSignalMeter(side, token, langKey) {
+      stopSignalMeter();
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+          if (token !== sessionToken || whoSpeaking !== side || stoppingMic) {
+            stream.getTracks().forEach((t) => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+            return;
+          }
+          meterStream = stream;
+          const ctx = new AudioContextClass();
+          audioCtx = ctx;
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.65;
+          src.connect(analyser);
+          analyserNode = analyser;
+
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          const fillEl = document.getElementById(side === "bot" ? "sigBot" : "sigTop");
+
+          const tick = () => {
+            if (token !== sessionToken || whoSpeaking !== side || !analyserNode) {
+              return;
+            }
+            analyserNode.getByteTimeDomainData(dataArr);
+            let peak = 0;
+            for (let i = 0; i < dataArr.length; i++) {
+              const diff = Math.abs(dataArr[i] - 128);
+              if (diff > peak) peak = diff;
+            }
+            const pct = Math.max(8, Math.min(100, Math.round((peak / 64) * 100)));
+            if (fillEl) {
+              fillEl.style.width = `${pct}%`;
+            }
+            if (peak > 14) {
+              dampResetCountdownOnSpeech(side, token);
+              refreshYellowBox(side, langKey);
+            }
+            meterRafId = requestAnimationFrame(tick);
+          };
+          meterRafId = requestAnimationFrame(tick);
+        })
+        .catch(() => {});
+    }
+
+    function getColorForRatio(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      let r;
+      let g;
+      let b;
+      if (clamped >= 0.5) {
+        const t = (1 - clamped) / 0.5;
+        r = Math.round(34 + (234 - 34) * t);
+        g = Math.round(197 + (179 - 197) * t);
+        b = Math.round(94 + (8 - 94) * t);
+      } else {
+        const t = (0.5 - clamped) / 0.5;
+        r = Math.round(234 + (239 - 234) * t);
+        g = Math.round(179 + (68 - 179) * t);
+        b = Math.round(8 + (68 - 8) * t);
+      }
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function renderCountdownVisual(side, active, msVal) {
+      const box = document.getElementById(side === "bot" ? "timerBot" : "timerTop");
+      const num = document.getElementById(side === "bot" ? "timerNumBot" : "timerNumTop");
+      const bar = document.getElementById(side === "bot" ? "timerBarBot" : "timerBarTop");
+      if (!box || !num || !bar) return;
+
+      if (!active) {
+        box.classList.remove("active");
+        num.textContent = "5.0";
+        num.style.opacity = "1";
+        num.style.color = "#22c55e";
+        bar.style.width = "100%";
+        bar.style.opacity = "1";
+        bar.style.backgroundColor = "#22c55e";
+        return;
+      }
+
+      box.classList.add("active");
+      const clamped = Math.max(0, Math.min(PAUSE_DURATION_MS, msVal));
+      const ratio = clamped / PAUSE_DURATION_MS;
+      const color = getColorForRatio(ratio);
+      const fadeAlpha = Math.max(0.14, Math.min(1, 0.14 + 0.86 * Math.pow(ratio, 0.75)));
+
+      num.textContent = (clamped / 1000).toFixed(1);
+      num.style.color = color;
+      num.style.opacity = fadeAlpha.toFixed(3);
+
+      bar.style.width = `${(ratio * 100).toFixed(2)}%`;
+      bar.style.backgroundColor = color;
+      bar.style.opacity = fadeAlpha.toFixed(3);
+    }
+
+    function stopCountdown() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastRafTime = 0;
+      countdownSide = null;
+      countdownToken = 0;
+      autoCommitted = false;
+      smoothRemainingMs = PAUSE_DURATION_MS;
+      targetRemainingMs = PAUSE_DURATION_MS;
+      renderCountdownVisual("bot", false, PAUSE_DURATION_MS);
+      renderCountdownVisual("top", false, PAUSE_DURATION_MS);
+    }
+
+    function stepCountdownFrame(now) {
+      if (countdownToken !== sessionToken || whoSpeaking !== countdownSide || !countdownSide) {
+        stopCountdown();
+        return;
+      }
+
+      if (!lastRafTime) lastRafTime = now;
+      const dt = Math.min(80, Math.max(0, now - lastRafTime));
+      lastRafTime = now;
+
+      targetRemainingMs = Math.max(0, targetRemainingMs - dt);
+
+      const stiffness = targetRemainingMs > smoothRemainingMs ? 0.16 : 0.34;
+      const blend = 1 - Math.exp(-stiffness * (dt / 16.67));
+      smoothRemainingMs += (targetRemainingMs - smoothRemainingMs) * blend;
+
+      if (Math.abs(targetRemainingMs - smoothRemainingMs) < 2) {
+        smoothRemainingMs = targetRemainingMs;
+      }
+
+      renderCountdownVisual(countdownSide, true, smoothRemainingMs);
+
+      if (smoothRemainingMs <= 0 && targetRemainingMs <= 0) {
+        if (!autoCommitted) {
+          autoCommitted = true;
+          const hasText = Boolean(getFullTranscript());
+          stopCountdown();
+          stopRecording(hasText);
+        }
+        return;
+      }
+
+      rafId = requestAnimationFrame(stepCountdownFrame);
+    }
+
+    function dampResetCountdownOnSpeech(side, token) {
+      if (token !== sessionToken || whoSpeaking !== side) return;
+      const now = performance.now();
+      if (now - lastSpeechDampTime >= 140) {
+        lastSpeechDampTime = now;
+        targetRemainingMs = PAUSE_DURATION_MS;
+      }
+    }
+
+    function startCountdown(side, token) {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      const now = performance.now();
+      countdownSide = side;
+      countdownToken = token;
+      autoCommitted = false;
+      lastRafTime = now;
+      lastSpeechDampTime = now;
+      smoothRemainingMs = PAUSE_DURATION_MS;
+      targetRemainingMs = PAUSE_DURATION_MS;
+      renderCountdownVisual(side, true, smoothRemainingMs);
+      rafId = requestAnimationFrame(stepCountdownFrame);
+    }
+
+    function getLocalizedYellowCaption(langKey) {
+      const cfg = LANGS[langKey] || LANGS.ru;
+      return `${cfg.flag} ${cfg.listenWord} · ${cfg.name}`;
+    }
+
+    function showYellowBox(side, captionText, transcriptText) {
+      const otherSide = side === "bot" ? "top" : "bot";
+      hideYellowBox(otherSide);
+
+      const box = document.getElementById(side === "bot" ? "liveBot" : "liveTop");
+      const capEl = document.getElementById(side === "bot" ? "liveCaptionBot" : "liveCaptionTop");
+      const textEl = document.getElementById(side === "bot" ? "liveTextBot" : "liveTextTop");
+      if (!box || !textEl) return;
+
+      const cleanTranscript = (transcriptText || "").trim();
+      box.classList.add("active-yellow-box");
+      // Показываем локализованную подсказку («Слухаю…», «Слушаю…» и т.д.) только до появления первого символа речи
+      if (capEl) capEl.textContent = cleanTranscript ? "" : (captionText || "");
+      textEl.textContent = cleanTranscript;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function hideYellowBox(side) {
+      const box = document.getElementById(side === "bot" ? "liveBot" : "liveTop");
+      const capEl = document.getElementById(side === "bot" ? "liveCaptionBot" : "liveCaptionTop");
+      const textEl = document.getElementById(side === "bot" ? "liveTextBot" : "liveTextTop");
+      if (capEl) capEl.textContent = "";
+      if (textEl) textEl.textContent = "";
+      if (box) box.classList.remove("active-yellow-box");
+    }
+
+    function appendCommittedSegment(phrase) {
+      const clean = (phrase || "").trim();
+      if (!clean) return;
+      const prev = committedSegments.length ? committedSegments[committedSegments.length - 1] : "";
+      if (prev.toLowerCase() === clean.toLowerCase()) return;
+      committedSegments.push(clean);
+    }
+
+    function flushInterimToCommitted() {
+      const clean = (interimText || "").trim();
+      interimText = "";
+      if (clean) {
+        appendCommittedSegment(clean);
+      }
+    }
+
+    function getFullTranscript() {
+      const base = committedSegments.join(" ").trim();
+      const live = interimText.trim();
+      return `${base} ${live}`.replace(/\s+/g, " ").trim();
+    }
+
+    function refreshYellowBox(side, langKey, overrideCaption = "") {
+      showYellowBox(side, overrideCaption || getLocalizedYellowCaption(langKey), getFullTranscript());
+    }
+
+    function teardownRecognizer(rec) {
+      if (!rec) return;
+      try {
+        rec.onstart = null;
+        rec.onaudiostart = null;
+        rec.onsoundstart = null;
+        rec.onspeechstart = null;
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+      } catch (_) {}
+      try {
+        rec.abort();
+      } catch (_) {
+        try {
+          rec.stop();
+        } catch (__) {}
+      }
+    }
+
+    /**
+     * Извлекает финальные и промежуточные фрагменты распознанной речи из event.results
+     * начиная с event.resultIndex до event.results.length для мгновенного вывода жёлтым текстом.
+     */
+    function extractTranscriptFromEvent(ev) {
+      const finals = [];
+      const interims = [];
+
+      if (ev && ev.results && typeof ev.results.length === "number") {
+        const startIdx = typeof ev.resultIndex === "number" && ev.resultIndex >= 0 ? ev.resultIndex : 0;
+        for (let i = startIdx; i < ev.results.length; i++) {
+          const resItem = ev.results[i];
+          if (!resItem) continue;
+
+          let bestText = "";
+          if (typeof resItem.length === "number" && resItem.length > 0) {
+            for (let a = 0; a < resItem.length; a++) {
+              const alt = resItem[a];
+              if (alt && typeof alt.transcript === "string" && alt.transcript.trim()) {
+                bestText = alt.transcript.trim();
+                break;
+              }
+            }
+          } else if (resItem[0] && typeof resItem[0].transcript === "string") {
+            bestText = resItem[0].transcript.trim();
+          }
+
+          if (!bestText) continue;
+          if (resItem.isFinal) {
+            finals.push(bestText);
+          } else {
+            interims.push(bestText);
+          }
+        }
+      }
+
+      if (!finals.length && !interims.length && ev && typeof ev.transcript === "string" && ev.transcript.trim()) {
+        interims.push(ev.transcript.trim());
+      }
+
+      return {
+        finals,
+        interim: interims.join(" ").trim()
+      };
+    }
+
+    function startRecognizerInstance(side, langKey, token, localeIdx = 0) {
+      if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+
+      teardownRecognizer(recognizer);
+      recognizer = null;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      const cfg = LANGS[langKey] || LANGS.ru;
+      const candidates = cfg.locales || [cfg.bcp47];
+      const idx = Math.min(Math.max(0, localeIdx), candidates.length - 1);
+      const targetLocale = candidates[idx];
+
+      let rec = null;
+      try {
+        rec = new SpeechRec();
+      } catch (err) {
+        const msg = `Ошибка SpeechRecognition: ${err && err.message ? err.message : "недоступно"}`;
+        setPanelStatus(side, msg, "error");
+        if (token === sessionToken && whoSpeaking === side) {
+          refreshYellowBox(side, langKey);
+        }
+        return;
+      }
+
+      recognizer = rec;
+
+      // Фиксируем точный BCP-47 язык выбранной панели до запуска распознавания
+      rec.lang = targetLocale;
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.maxAlternatives = 1;
+
+      let receivedSpeechInRun = false;
+
+      rec.onstart = () => {
+        if (token !== sessionToken || whoSpeaking !== side) return;
+        restartAttempts = 0;
+        micPermissionGranted = true;
+        try {
+          localStorage.setItem("v10v_mic_granted", "1");
+        } catch (_) {}
+        clearPanelStatus(side);
+        refreshYellowBox(side, langKey);
+      };
+
+      rec.onspeechstart = () => {
+        if (token !== sessionToken || whoSpeaking !== side) return;
+        dampResetCountdownOnSpeech(side, token);
+        refreshYellowBox(side, langKey);
+      };
+
+      rec.onresult = (ev) => {
+        if (token !== sessionToken || whoSpeaking !== side) return;
+        try {
+          const parsed = extractTranscriptFromEvent(ev);
+          if (parsed.finals.length > 0 || parsed.interim.length > 0) {
+            receivedSpeechInRun = true;
+            for (const f of parsed.finals) {
+              appendCommittedSegment(f);
+            }
+            interimText = parsed.interim;
+            dampResetCountdownOnSpeech(side, token);
+            refreshYellowBox(side, langKey);
+          }
+        } catch (_) {}
+      };
+
+      rec.onerror = (ev) => {
+        if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+        const errCode = ev && ev.error ? String(ev.error) : "unknown";
+
+        if (errCode === "language-not-supported" && idx + 1 < candidates.length) {
+          scheduleCleanRestart(side, langKey, token, idx + 1, 180);
+          return;
+        }
+
+        if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+          micPermissionGranted = false;
+          try {
+            localStorage.removeItem("v10v_mic_granted");
+          } catch (_) {}
+          requestMicrophoneAccessAndReleaseStream().then((perm) => {
+            if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+            if (perm.ok) {
+              micPermissionGranted = true;
+              try {
+                localStorage.setItem("v10v_mic_granted", "1");
+              } catch (_) {}
+              clearPanelStatus(side);
+              startRecognizerInstance(side, langKey, token, idx);
+              startSignalMeter(side, token, langKey);
+              return;
+            }
+            clearTimers();
+            stopCountdown();
+            const deniedMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера или введите текст ниже.";
+            setPanelStatus(side, deniedMsg, "error");
+            setTimeout(() => {
+              if (token === sessionToken) stopRecording(false);
+            }, 2600);
+          });
+          return;
+        }
+
+        if (errCode === "audio-capture") {
+          restartAttempts += 1;
+          if (restartAttempts > 5) {
+            clearTimers();
+            stopCountdown();
+            const capMsg = "Микрофон не обнаружен или занят другим приложением. Можно ввести текст в поле ниже.";
+            setPanelStatus(side, capMsg, "error");
+            setTimeout(() => {
+              if (token === sessionToken) stopRecording(false);
+            }, 2600);
+            return;
+          }
+          if (interimText.trim()) flushInterimToCommitted();
+          scheduleCleanRestart(side, langKey, token, idx, 320);
+          return;
+        }
+
+        if (interimText.trim()) {
+          flushInterimToCommitted();
+        }
+        restartAttempts += 1;
+        if (restartAttempts > 30) {
+          restartAttempts = 1;
+        }
+        refreshYellowBox(side, langKey);
+        const delayMs = errCode === "network" ? Math.min(1200, 300 + restartAttempts * 120) : 180;
+        scheduleCleanRestart(side, langKey, token, idx, delayMs);
+      };
+
+      rec.onend = () => {
+        if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+        if (interimText.trim()) {
+          flushInterimToCommitted();
+          refreshYellowBox(side, langKey);
+        }
+        const delay = receivedSpeechInRun ? 120 : 200;
+        scheduleCleanRestart(side, langKey, token, idx, delay);
+      };
+
+      try {
+        rec.start();
+      } catch (startErr) {
+        const errName = startErr && startErr.name ? String(startErr.name) : "";
+        if (errName === "InvalidStateError") {
+          scheduleCleanRestart(side, langKey, token, idx, 180);
+        } else {
+          const failMsg = `Распознавание речи недоступно (${errName || "ошибка"}). Введите текст в поле и нажмите «Готово».`;
+          setPanelStatus(side, failMsg, "error");
+        }
+      }
+    }
+
+    function scheduleCleanRestart(side, langKey, token, localeIdx, delayMs = 200) {
+      clearTimers();
+      restartTimer = setTimeout(() => {
+        restartTimer = null;
+        if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+        startRecognizerInstance(side, langKey, token, localeIdx);
+      }, delayMs);
+    }
+
+    async function stopRecording(commitPhrase = false) {
+      if (stoppingMic && !commitPhrase) {
+        clearTimers();
+        stopCountdown();
+        stopSignalMeter();
+        return;
+      }
+
+      stoppingMic = true;
+      sessionToken += 1;
+      restartAttempts = 0;
+      clearTimers();
+      stopCountdown();
+      stopSignalMeter();
+
+      const prevSide = whoSpeaking;
+      flushInterimToCommitted();
+      const capturedText = committedSegments.join(" ").replace(/\s+/g, " ").trim();
+
+      whoSpeaking = null;
+      committedSegments = [];
+      interimText = "";
+
+      const oldRec = recognizer;
+      recognizer = null;
+      teardownRecognizer(oldRec);
+
+      document.getElementById("btnMicBot").classList.remove("active-mic");
+      document.getElementById("btnMicTop").classList.remove("active-mic");
+      syncPanels();
+
+      if (!prevSide) {
+        stoppingMic = false;
+        return;
+      }
+
+      if (!commitPhrase || !capturedText) {
+        hideYellowBox(prevSide);
+        stoppingMic = false;
+        return;
+      }
+
+      try {
+        await commitAndTranslate(prevSide, capturedText, true);
+      } finally {
+        stoppingMic = false;
+      }
+    }
+
+    /**
+     * Запрашивает разрешение на микрофон через getUserMedia({ audio: true }) и сразу
+     * останавливает треки до запуска SpeechRecognition.
+     */
+    async function requestMicrophoneAccessAndReleaseStream() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+        return { ok: true, errorMsg: "" };
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try {
+          stream.getTracks().forEach((track) => {
+            try {
+              track.stop();
+            } catch (_) {}
+          });
+        } catch (_) {}
+        return { ok: true, errorMsg: "" };
+      } catch (err) {
+        const name = err && err.name ? String(err.name) : "";
+        let errorMsg = "Ошибка доступа к микрофону. Проверьте разрешения браузера.";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          errorMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера.";
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          errorMsg = "Микрофон не найден на устройстве.";
+        } else if (name === "NotReadableError" || name === "TrackStartError") {
+          errorMsg = "Микрофон занят другим приложением.";
+        }
+        return { ok: false, errorMsg };
+      }
+    }
+
+    async function toggleMic(side) {
+      if (whoSpeaking === side) {
+        await stopRecording(true);
+        return;
+      }
+
+      if (whoSpeaking !== null) {
+        await stopRecording(false);
+      }
+
+      stoppingMic = false;
+      restartAttempts = 0;
+      clearTimers();
+      sessionToken += 1;
+      const token = sessionToken;
+
+      stopSpeech();
+
+      const langKey = side === "bot"
+        ? document.getElementById("selBot").value
+        : document.getElementById("selTop").value;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      // Открываем жёлтое окно речи и запускаем таймер, чтобы окно не исчезало при запросе разрешения
+      whoSpeaking = side;
+      committedSegments = [];
+      interimText = "";
+      syncPanels();
+
+      const micBtn = document.getElementById(side === "bot" ? "btnMicBot" : "btnMicTop");
+      if (micBtn) micBtn.classList.add("active-mic");
+
+      clearPanelStatus(side);
+      showYellowBox(side, getLocalizedYellowCaption(langKey), "");
+      startCountdown(side, token);
+
+      if (!SpeechRec) {
+        const noSpeechMsg = "Web Speech API недоступен в этом окружении — используйте ввод текста и кнопку «Готово».";
+        setPanelStatus(side, noSpeechMsg, "error");
+        startSignalMeter(side, token, langKey);
+        return;
+      }
+
+      if (
+        window.isSecureContext === false &&
+        location.hostname !== "localhost" &&
+        location.hostname !== "127.0.0.1"
+      ) {
+        const httpsMsg = "Для работы микрофона требуется защищённое соединение (HTTPS).";
+        setPanelStatus(side, httpsMsg, "error");
+        return;
+      }
+
+      if (micPermissionGranted) {
+        startRecognizerInstance(side, langKey, token, 0);
+        startSignalMeter(side, token, langKey);
+        return;
+      }
+
+      const perm = await requestMicrophoneAccessAndReleaseStream();
+      if (token !== sessionToken || whoSpeaking !== side || stoppingMic) {
+        return;
+      }
+
+      if (!perm.ok) {
+        clearTimers();
+        stopCountdown();
+        setPanelStatus(side, perm.errorMsg, "error");
+        setTimeout(() => {
+          if (token === sessionToken) stopRecording(false);
+        }, 2600);
+        return;
+      }
+
+      micPermissionGranted = true;
+      try {
+        localStorage.setItem("v10v_mic_granted", "1");
+      } catch (_) {}
+
+      clearPanelStatus(side);
+      refreshYellowBox(side, langKey);
+      startRecognizerInstance(side, langKey, token, 0);
+      startSignalMeter(side, token, langKey);
+    }
+
+    // =========================================================================
+    // 6. МЕНЮ, СЛОВАРИ, НАПРАВЛЕНИЯ (↕) И ОБРАБОТЧИКИ СОБЫТИЙ
+    // =========================================================================
+    function setMenuStatus(msg) {
+      const el = document.getElementById("menuStatusMsg");
+      if (el) el.textContent = msg || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMenuContent() {
+      const pairsGrid = document.getElementById("dictDirectionsGrid");
+      if (pairsGrid) {
+        const codes = Object.keys(LANGS);
+        const items = [];
+        for (const a of codes) {
+          for (const b of codes) {
+            if (a !== b) {
+              items.push(
+                `<div class="px-2.5 py-1.5 rounded-lg bg-[#081122] border border-[#1e3a6e] text-slate-100 font-bold">${LANGS[a].flag} ${a} ↕ ${LANGS[b].flag} ${b}</div>`
+              );
+            }
+          }
+        }
+        pairsGrid.innerHTML = items.join("");
+      }
+
+      const listEl = document.getElementById("dictEntriesList");
+      if (!listEl) return;
+      if (!state.userDict.length) {
+        listEl.textContent = "Словарь пуст.";
+        return;
+      }
+      listEl.innerHTML = state.userDict
+        .map((row, i) => `<div>${i + 1}. <b>${escapeHtml(row.src)}</b> → ${escapeHtml(row.dst)}</div>`)
+        .join("");
+    }
+
+    function openMenuModal() {
+      setMenuStatus("");
+      renderMenuContent();
+      document.getElementById("menuModal").classList.add("open");
+    }
+
+    async function swapLanguagesDirection() {
+      const temp = state.myLang;
+      state.myLang = state.partnerLang;
+      state.partnerLang = temp;
+      highlightStartLanguages();
+      await stopRecording(false);
+      stopSpeech();
+      clearBothFeeds();
+      document.getElementById("selBot").value = state.myLang;
+      document.getElementById("selTop").value = state.partnerLang;
+      syncPanels();
+    }
+
+    document.querySelectorAll("#myLangButtons .lang-choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.myLang = btn.dataset.lang;
+        highlightStartLanguages();
+        syncPanels();
+      });
+    });
+
+    document.querySelectorAll("#partnerLangButtons .lang-choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.partnerLang = btn.dataset.lang;
+        highlightStartLanguages();
+        syncPanels();
+      });
+    });
+
+    document.getElementById("selBot").addEventListener("change", async (e) => {
+      state.myLang = e.target.value;
+      highlightStartLanguages();
+      await stopRecording(false);
+      stopSpeech();
+      clearBothFeeds();
+      syncPanels();
+    });
+
+    document.getElementById("selTop").addEventListener("change", async (e) => {
+      state.partnerLang = e.target.value;
+      highlightStartLanguages();
+      await stopRecording(false);
+      stopSpeech();
+      clearBothFeeds();
+      syncPanels();
+    });
+
+    document.getElementById("btnStart").addEventListener("click", () => {
+      loadVoices();
+      document.getElementById("selBot").value = state.myLang;
+      document.getElementById("selTop").value = state.partnerLang;
+      syncPanels();
+      document.getElementById("startScreen").classList.remove("active");
+      document.getElementById("chatScreen").classList.add("active");
+      syncBadgeVisibility();
+    });
+
+    document.getElementById("btnBack").addEventListener("click", async () => {
+      await stopRecording(false);
+      stopSpeech();
+      document.getElementById("chatScreen").classList.remove("active");
+      document.getElementById("startScreen").classList.add("active");
+      syncBadgeVisibility();
+    });
+
+    document.getElementById("btnMenu").addEventListener("click", () => {
+      openMenuModal();
+    });
+
+    document.getElementById("btnCloseMenu").addEventListener("click", () => {
+      document.getElementById("menuModal").classList.remove("open");
+    });
+
+    document.getElementById("btnSwapUpDown").addEventListener("click", async () => {
+      await swapLanguagesDirection();
+      renderMenuContent();
+      setMenuStatus(`Направление изменено: ${state.myLang.toUpperCase()} ↕ ${state.partnerLang.toUpperCase()}`);
+    });
+
+    document.getElementById("btnRotate").addEventListener("click", () => {
+      state.flipTop180 = !state.flipTop180;
+      syncPanels();
+    });
+
+    document.getElementById("btnMenuFlip180").addEventListener("click", () => {
+      state.flipTop180 = !state.flipTop180;
+      syncPanels();
+      setMenuStatus(state.flipTop180 ? "Верхняя панель развёрнута к вам (0°)." : "Верхняя панель развёрнута напротив (180°).");
+    });
+
+    document.getElementById("btnClear").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.classList.remove("clear-flash-red");
+      void btn.offsetWidth;
+      btn.classList.add("clear-flash-red");
+      setTimeout(() => btn.classList.remove("clear-flash-red"), 340);
+
+      await stopRecording(false);
+      stopSpeech();
+      clearBothFeeds();
+    });
+
+    document.getElementById("btnSpeakBot").addEventListener("click", () => speakLatest("bot"));
+    document.getElementById("btnSpeakTop").addEventListener("click", () => speakLatest("top"));
+
+    document.getElementById("btnDoneBot").addEventListener("click", () => {
+      commitAndTranslate("bot", document.getElementById("inBot").value, true);
+    });
+
+    document.getElementById("btnDoneTop").addEventListener("click", () => {
+      commitAndTranslate("top", document.getElementById("inTop").value, true);
+    });
+
+    document.getElementById("inBot").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        commitAndTranslate("bot", e.target.value, true);
+      }
+    });
+
+    document.getElementById("inTop").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        commitAndTranslate("top", e.target.value, true);
+      }
+    });
+
+    document.getElementById("btnMicBot").addEventListener("click", () => toggleMic("bot"));
+    document.getElementById("btnMicTop").addEventListener("click", () => toggleMic("top"));
+
+    document.getElementById("btnAddDict").addEventListener("click", () => {
+      const src = document.getElementById("dictSrcIn").value.trim();
+      const dst = document.getElementById("dictDstIn").value.trim();
+      if (!src || !dst) {
+        setMenuStatus("Заполните оба поля.");
+        return;
+      }
+      state.userDict.push({ src, dst });
+      saveUserDictionary(state.userDict);
+      document.getElementById("dictSrcIn").value = "";
+      document.getElementById("dictDstIn").value = "";
+      setMenuStatus("Фраза добавлена в словарь.");
+      renderMenuContent();
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      try {
+        const blob = new Blob([JSON.stringify(state.userDict, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "v10v-dictionary-v1_3.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setMenuStatus("Экспортирован JSON.");
+      } catch (_) {
+        setMenuStatus("Ошибка экспорта JSON.");
+      }
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      try {
+        const rows = [
+          "src,dst",
+          ...state.userDict.map((r) => `"${String(r.src).replace(/"/g, '""')}","${String(r.dst).replace(/"/g, '""')}"`)
+        ];
+        const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "v10v-dictionary-v1_3.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setMenuStatus("Экспортирован CSV.");
+      } catch (_) {
+        setMenuStatus("Ошибка экспорта CSV.");
+      }
+    });
+
+    document.getElementById("importDictFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let added = 0;
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const arr = JSON.parse(reader.result);
+            if (Array.isArray(arr)) {
+              for (const item of arr) {
+                if (item && item.src && item.dst) {
+                  state.userDict.push({ src: String(item.src).trim(), dst: String(item.dst).trim() });
+                  added++;
+                }
+              }
+            }
+          } else {
+            const lines = String(reader.result).split(/\r?\n/).slice(1);
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              const cols = line.split(",");
+              if (cols.length >= 2) {
+                const src = cols[0].replace(/^"|"$/g, "").replace(/""/g, '"').trim();
+                const dst = cols[1].replace(/^"|"$/g, "").replace(/""/g, '"').trim();
+                if (src && dst) {
+                  state.userDict.push({ src, dst });
+                  added++;
+                }
+              }
+            }
+          }
+          saveUserDictionary(state.userDict);
+          renderMenuContent();
+          setMenuStatus(`Импортировано записей: ${added}`);
+        } catch (_) {
+          setMenuStatus("Ошибка импорта файла.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    highlightStartLanguages();
+    syncPanels();
+    renderCountdownVisual("bot", false, PAUSE_DURATION_MS);
+    renderCountdownVisual("top", false, PAUSE_DURATION_MS);
+
+    // Динамическая привязка Blob-манифеста для установки на экран «Домой» iPhone через Safari (HTTPS)
+    (function setupIosPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='38' fill='%23081122'/><rect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%237dd3fc' stroke-width='4'/><text x='90' y='72' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='900'>СПЕЦИАЛЬНО</text><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%235bc2f2'/><stop offset='50%' stop-color='%235bc2f2'/><stop offset='50%' stop-color='%23ffd500'/><stop offset='100%' stop-color='%23ffd500'/></linearGradient></defs><text x='90' y='132' text-anchor='middle' fill='url(%23g)' font-family='Arial,Helvetica,sans-serif' font-size='56' font-weight='900'>V10V</text></svg>`;
+        const iconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+        const manifestObj = {
+          name: "СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ",
+          short_name: "V10V",
+          start_url: location.href,
+          scope: "./",
+          display: "standalone",
+          orientation: "any",
+          background_color: "#081122",
+          theme_color: "#081122",
+          icons: [
+            {
+              src: iconUrl,
+              sizes: "180x180",
+              type: "image/svg+xml",
+              purpose: "any"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const blobUrl = URL.createObjectURL(blob);
+        const linkEl = document.getElementById("pwaManifestLink");
+        if (linkEl) {
+          linkEl.href = blobUrl;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
