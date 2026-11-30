@@ -1431,6 +1431,96 @@
       }
     }
 
+    function splitTextForTranslation(text, maxChunkLen = 420) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      if (clean.length <= maxChunkLen) return [clean];
+
+      const chunks = [];
+      const sentences = clean.match(/[^.!?。！？]+[.!?。！？]*\s*/g) || [clean];
+      let current = "";
+
+      for (const rawSentence of sentences) {
+        const sentence = rawSentence.trim();
+        if (!sentence) continue;
+
+        if (sentence.length > maxChunkLen) {
+          if (current) {
+            chunks.push(current.trim());
+            current = "";
+          }
+          const words = sentence.split(/\s+/);
+          let wordBuf = "";
+          for (const w of words) {
+            if (!w) continue;
+            if (w.length > maxChunkLen) {
+              if (wordBuf) {
+                chunks.push(wordBuf.trim());
+                wordBuf = "";
+              }
+              for (let i = 0; i < w.length; i += maxChunkLen) {
+                chunks.push(w.slice(i, i + maxChunkLen));
+              }
+            } else if ((wordBuf ? wordBuf + " " + w : w).length > maxChunkLen) {
+              chunks.push(wordBuf.trim());
+              wordBuf = w;
+            } else {
+              wordBuf = wordBuf ? wordBuf + " " + w : w;
+            }
+          }
+          if (wordBuf) chunks.push(wordBuf.trim());
+        } else if ((current ? current + " " + sentence : sentence).length > maxChunkLen) {
+          chunks.push(current.trim());
+          current = sentence;
+        } else {
+          current = current ? current + " " + sentence : sentence;
+        }
+      }
+
+      if (current) chunks.push(current.trim());
+      return chunks;
+    }
+
+    async function translateSingleChunk(chunk, fromLang, toLang) {
+      const clean = (chunk || "").trim();
+      if (!clean) return "";
+      if (fromLang === toLang) return clean;
+
+      const localMatch = lookupLocalPhrase(clean, fromLang, toLang);
+      if (localMatch) return localMatch;
+
+      if (navigator.onLine !== false) {
+        const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(fromLang)}&tl=${encodeURIComponent(toLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+        const gtxJson = await fetchJsonWithTimeout(gtxUrl, 6000);
+        if (Array.isArray(gtxJson) && Array.isArray(gtxJson[0])) {
+          const gtxOut = gtxJson[0]
+            .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+            .join("")
+            .trim();
+          if (gtxOut) return gtxOut;
+        }
+
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(fromLang)}|${encodeURIComponent(toLang)}`;
+        const mmJson = await fetchJsonWithTimeout(mmUrl, 5500);
+        const mmOut = mmJson && mmJson.responseData && mmJson.responseData.translatedText;
+        if (
+          typeof mmOut === "string" &&
+          mmOut.trim() &&
+          !/QUERY LENGTH LIMIT EXCEEDED/i.test(mmOut)
+        ) {
+          return mmOut.trim();
+        }
+
+        const lingvaUrl = `https://lingva.ml/api/v1/${encodeURIComponent(fromLang)}/${encodeURIComponent(toLang)}/${encodeURIComponent(clean)}`;
+        const lingvaJson = await fetchJsonWithTimeout(lingvaUrl, 5500);
+        if (lingvaJson && typeof lingvaJson.translation === "string" && lingvaJson.translation.trim()) {
+          return lingvaJson.translation.trim();
+        }
+      }
+
+      return clean;
+    }
+
     async function translatePhrase(text, fromLang, toLang) {
       const clean = (text || "").trim();
       if (!clean) return "";
@@ -1439,20 +1529,18 @@
       const localMatch = lookupLocalPhrase(clean, fromLang, toLang);
       if (localMatch) return localMatch;
 
-      if (navigator.onLine !== false) {
-        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(fromLang)}|${encodeURIComponent(toLang)}`;
-        const mmJson = await fetchJsonWithTimeout(mmUrl, 4500);
-        const mmOut = mmJson && mmJson.responseData && mmJson.responseData.translatedText;
-        if (typeof mmOut === "string" && mmOut.trim()) return mmOut.trim();
-
-        const lingvaUrl = `https://lingva.ml/api/v1/${encodeURIComponent(fromLang)}/${encodeURIComponent(toLang)}/${encodeURIComponent(clean)}`;
-        const lingvaJson = await fetchJsonWithTimeout(lingvaUrl, 4500);
-        if (lingvaJson && typeof lingvaJson.translation === "string" && lingvaJson.translation.trim()) {
-          return lingvaJson.translation.trim();
-        }
+      const chunks = splitTextForTranslation(clean, 420);
+      if (!chunks.length) return "";
+      if (chunks.length === 1) {
+        return await translateSingleChunk(chunks[0], fromLang, toLang);
       }
 
-      return clean;
+      const translatedParts = [];
+      for (const part of chunks) {
+        const res = await translateSingleChunk(part, fromLang, toLang);
+        if (res) translatedParts.push(res);
+      }
+      return translatedParts.join(" ").replace(/\s+/g, " ").trim();
     }
 
     function appendToFeed(feedId, text) {
@@ -1497,8 +1585,8 @@
     }
 
     // =========================================================================
-    // 5. ПЛАВНЫЙ 5-СЕКУНДНЫЙ ТАЙМЕР ПАУЗЫ (REQUESTANIMATIONFRAME)
-    //    И НЕПРЕРЫВНОЕ РАСПОЗНАВАНИЕ РЕЧИ БЕЗ КОНФЛИКТОВ В SAFARI (5 ЯЗЫКОВ)
+    // 5. ПЛАВНЫЙ 5-СЕКУНДНЫЙ ТАЙМЕР ПАУЗЫ (REQUESTANIMATIONFRAME),
+    //    МОНИТОР АУДИОСИГНАЛА И НЕПРЕРЫВНОЕ РАСПОЗНАВАНИЕ РЕЧИ (5 ЯЗЫКОВ)
     // =========================================================================
     const PAUSE_DURATION_MS = 5000;
 
@@ -1510,14 +1598,47 @@
     let restartTimer = null;
     let startDelayTimer = null;
     let restartAttempts = 0;
-    let pulseTimer = null;
 
+    // Отслеживание состояния разрешения на микрофон (чтобы запрашивать доступ строго один раз и не сворачивать окно)
     let micPermissionGranted = false;
     try {
       if (localStorage.getItem("v10v_mic_granted") === "1") {
         micPermissionGranted = true;
       }
     } catch (_) {}
+
+    if (navigator.permissions && typeof navigator.permissions.query === "function") {
+      try {
+        navigator.permissions
+          .query({ name: "microphone" })
+          .then((status) => {
+            if (status.state === "granted") {
+              micPermissionGranted = true;
+              try {
+                localStorage.setItem("v10v_mic_granted", "1");
+              } catch (_) {}
+            } else if (status.state === "denied") {
+              micPermissionGranted = false;
+            }
+            status.onchange = () => {
+              micPermissionGranted = status.state === "granted";
+              try {
+                if (micPermissionGranted) {
+                  localStorage.setItem("v10v_mic_granted", "1");
+                } else {
+                  localStorage.removeItem("v10v_mic_granted");
+                }
+              } catch (_) {}
+            };
+          })
+          .catch(() => {});
+      } catch (_) {}
+    }
+
+    let audioCtx = null;
+    let analyserNode = null;
+    let meterStream = null;
+    let meterRafId = null;
 
     let rafId = null;
     let lastRafTime = 0;
@@ -1540,9 +1661,26 @@
     }
 
     function stopSignalMeter() {
-      if (pulseTimer !== null) {
-        clearInterval(pulseTimer);
-        pulseTimer = null;
+      if (meterRafId !== null) {
+        cancelAnimationFrame(meterRafId);
+        meterRafId = null;
+      }
+      if (meterStream) {
+        try {
+          meterStream.getTracks().forEach((tr) => {
+            try {
+              tr.stop();
+            } catch (_) {}
+          });
+        } catch (_) {}
+        meterStream = null;
+      }
+      analyserNode = null;
+      if (audioCtx) {
+        try {
+          audioCtx.close().catch(() => {});
+        } catch (_) {}
+        audioCtx = null;
       }
       const sigBot = document.getElementById("sigBot");
       const sigTop = document.getElementById("sigTop");
@@ -1550,20 +1688,62 @@
       if (sigTop) sigTop.style.width = "8%";
     }
 
-    function startSignalMeter(side, token) {
+    function startSignalMeter(side, token, langKey) {
       stopSignalMeter();
-      const fillEl = document.getElementById(side === "bot" ? "sigBot" : "sigTop");
-      if (!fillEl) return;
-      let step = 0;
-      pulseTimer = setInterval(() => {
-        if (token !== sessionToken || whoSpeaking !== side) {
-          stopSignalMeter();
-          return;
-        }
-        step = (step + 1) % 6;
-        const widths = ["24%", "58%", "86%", "64%", "40%", "18%"];
-        fillEl.style.width = widths[step];
-      }, 180);
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+          if (token !== sessionToken || whoSpeaking !== side || stoppingMic) {
+            stream.getTracks().forEach((t) => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+            return;
+          }
+          meterStream = stream;
+          const ctx = new AudioContextClass();
+          audioCtx = ctx;
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.65;
+          src.connect(analyser);
+          analyserNode = analyser;
+
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          const fillEl = document.getElementById(side === "bot" ? "sigBot" : "sigTop");
+
+          const tick = () => {
+            if (token !== sessionToken || whoSpeaking !== side || !analyserNode) {
+              return;
+            }
+            analyserNode.getByteTimeDomainData(dataArr);
+            let peak = 0;
+            for (let i = 0; i < dataArr.length; i++) {
+              const diff = Math.abs(dataArr[i] - 128);
+              if (diff > peak) peak = diff;
+            }
+            const pct = Math.max(8, Math.min(100, Math.round((peak / 64) * 100)));
+            if (fillEl) {
+              fillEl.style.width = `${pct}%`;
+            }
+            if (peak > 14) {
+              dampResetCountdownOnSpeech(side, token);
+              refreshYellowBox(side, langKey);
+            }
+            meterRafId = requestAnimationFrame(tick);
+          };
+          meterRafId = requestAnimationFrame(tick);
+        })
+        .catch(() => {});
     }
 
     function getColorForRatio(ratio) {
@@ -1709,6 +1889,7 @@
 
       const cleanTranscript = (transcriptText || "").trim();
       box.classList.add("active-yellow-box");
+      // Показываем локализованную подсказку («Слухаю…», «Слушаю…» и т.д.) только до появления первого символа речи
       if (capEl) capEl.textContent = cleanTranscript ? "" : (captionText || "");
       textEl.textContent = cleanTranscript;
       box.scrollTop = box.scrollHeight;
@@ -1769,6 +1950,10 @@
       }
     }
 
+    /**
+     * Извлекает финальные и промежуточные фрагменты распознанной речи из event.results
+     * начиная с event.resultIndex до event.results.length для мгновенного вывода жёлтым текстом.
+     */
     function extractTranscriptFromEvent(ev) {
       const finals = [];
       const interims = [];
@@ -1839,6 +2024,7 @@
 
       recognizer = rec;
 
+      // Фиксируем точный BCP-47 язык выбранной панели до запуска распознавания
       rec.lang = targetLocale;
       rec.interimResults = true;
       rec.continuous = true;
@@ -1893,23 +2079,34 @@
           try {
             localStorage.removeItem("v10v_mic_granted");
           } catch (_) {}
-          clearTimers();
-          stopCountdown();
-          stopSignalMeter();
-          const deniedMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера или введите текст ниже.";
-          setPanelStatus(side, deniedMsg, "error");
-          setTimeout(() => {
-            if (token === sessionToken) stopRecording(false);
-          }, 2600);
+          requestMicrophoneAccessAndReleaseStream().then((perm) => {
+            if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+            if (perm.ok) {
+              micPermissionGranted = true;
+              try {
+                localStorage.setItem("v10v_mic_granted", "1");
+              } catch (_) {}
+              clearPanelStatus(side);
+              startRecognizerInstance(side, langKey, token, idx);
+              startSignalMeter(side, token, langKey);
+              return;
+            }
+            clearTimers();
+            stopCountdown();
+            const deniedMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера или введите текст ниже.";
+            setPanelStatus(side, deniedMsg, "error");
+            setTimeout(() => {
+              if (token === sessionToken) stopRecording(false);
+            }, 2600);
+          });
           return;
         }
 
         if (errCode === "audio-capture") {
           restartAttempts += 1;
-          if (restartAttempts > 6) {
+          if (restartAttempts > 5) {
             clearTimers();
             stopCountdown();
-            stopSignalMeter();
             const capMsg = "Микрофон не обнаружен или занят другим приложением. Можно ввести текст в поле ниже.";
             setPanelStatus(side, capMsg, "error");
             setTimeout(() => {
@@ -1918,7 +2115,7 @@
             return;
           }
           if (interimText.trim()) flushInterimToCommitted();
-          scheduleCleanRestart(side, langKey, token, idx, 280);
+          scheduleCleanRestart(side, langKey, token, idx, 320);
           return;
         }
 
@@ -1926,11 +2123,11 @@
           flushInterimToCommitted();
         }
         restartAttempts += 1;
-        if (restartAttempts > 50) {
+        if (restartAttempts > 30) {
           restartAttempts = 1;
         }
         refreshYellowBox(side, langKey);
-        const delayMs = errCode === "network" ? Math.min(1200, 300 + restartAttempts * 120) : 160;
+        const delayMs = errCode === "network" ? Math.min(1200, 300 + restartAttempts * 120) : 180;
         scheduleCleanRestart(side, langKey, token, idx, delayMs);
       };
 
@@ -1940,7 +2137,7 @@
           flushInterimToCommitted();
           refreshYellowBox(side, langKey);
         }
-        const delay = receivedSpeechInRun ? 120 : 180;
+        const delay = receivedSpeechInRun ? 120 : 200;
         scheduleCleanRestart(side, langKey, token, idx, delay);
       };
 
@@ -1957,7 +2154,7 @@
       }
     }
 
-    function scheduleCleanRestart(side, langKey, token, localeIdx, delayMs = 180) {
+    function scheduleCleanRestart(side, langKey, token, localeIdx, delayMs = 200) {
       clearTimers();
       restartTimer = setTimeout(() => {
         restartTimer = null;
@@ -1967,6 +2164,16 @@
     }
 
     async function stopRecording(commitPhrase = false) {
+      if (stoppingMic && !commitPhrase) {
+        clearTimers();
+        stopCountdown();
+        stopSignalMeter();
+        return;
+      }
+
+      stoppingMic = true;
+      sessionToken += 1;
+      restartAttempts = 0;
       clearTimers();
       stopCountdown();
       stopSignalMeter();
@@ -1974,10 +2181,6 @@
       const prevSide = whoSpeaking;
       flushInterimToCommitted();
       const capturedText = committedSegments.join(" ").replace(/\s+/g, " ").trim();
-
-      stoppingMic = true;
-      sessionToken += 1;
-      restartAttempts = 0;
 
       whoSpeaking = null;
       committedSegments = [];
@@ -2009,6 +2212,38 @@
       }
     }
 
+    /**
+     * Запрашивает разрешение на микрофон через getUserMedia({ audio: true }) и сразу
+     * останавливает треки до запуска SpeechRecognition.
+     */
+    async function requestMicrophoneAccessAndReleaseStream() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+        return { ok: true, errorMsg: "" };
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try {
+          stream.getTracks().forEach((track) => {
+            try {
+              track.stop();
+            } catch (_) {}
+          });
+        } catch (_) {}
+        return { ok: true, errorMsg: "" };
+      } catch (err) {
+        const name = err && err.name ? String(err.name) : "";
+        let errorMsg = "Ошибка доступа к микрофону. Проверьте разрешения браузера.";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          errorMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера.";
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          errorMsg = "Микрофон не найден на устройстве.";
+        } else if (name === "NotReadableError" || name === "TrackStartError") {
+          errorMsg = "Микрофон занят другим приложением.";
+        }
+        return { ok: false, errorMsg };
+      }
+    }
+
     async function toggleMic(side) {
       if (whoSpeaking === side) {
         await stopRecording(true);
@@ -2032,6 +2267,7 @@
         : document.getElementById("selTop").value;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+      // Открываем жёлтое окно речи и запускаем таймер, чтобы окно не исчезало при запросе разрешения
       whoSpeaking = side;
       committedSegments = [];
       interimText = "";
@@ -2043,11 +2279,11 @@
       clearPanelStatus(side);
       showYellowBox(side, getLocalizedYellowCaption(langKey), "");
       startCountdown(side, token);
-      startSignalMeter(side, token);
 
       if (!SpeechRec) {
         const noSpeechMsg = "Web Speech API недоступен в этом окружении — используйте ввод текста и кнопку «Готово».";
         setPanelStatus(side, noSpeechMsg, "error");
+        startSignalMeter(side, token, langKey);
         return;
       }
 
@@ -2061,11 +2297,36 @@
         return;
       }
 
-      startDelayTimer = setTimeout(() => {
-        startDelayTimer = null;
-        if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+      if (micPermissionGranted) {
         startRecognizerInstance(side, langKey, token, 0);
-      }, 90);
+        startSignalMeter(side, token, langKey);
+        return;
+      }
+
+      const perm = await requestMicrophoneAccessAndReleaseStream();
+      if (token !== sessionToken || whoSpeaking !== side || stoppingMic) {
+        return;
+      }
+
+      if (!perm.ok) {
+        clearTimers();
+        stopCountdown();
+        setPanelStatus(side, perm.errorMsg, "error");
+        setTimeout(() => {
+          if (token === sessionToken) stopRecording(false);
+        }, 2600);
+        return;
+      }
+
+      micPermissionGranted = true;
+      try {
+        localStorage.setItem("v10v_mic_granted", "1");
+      } catch (_) {}
+
+      clearPanelStatus(side);
+      refreshYellowBox(side, langKey);
+      startRecognizerInstance(side, langKey, token, 0);
+      startSignalMeter(side, token, langKey);
     }
 
     // =========================================================================
