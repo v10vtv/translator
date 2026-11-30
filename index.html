@@ -1942,10 +1942,10 @@
         rec.onend = null;
       } catch (_) {}
       try {
-        rec.abort();
+        rec.stop();
       } catch (_) {
         try {
-          rec.stop();
+          rec.abort();
         } catch (__) {}
       }
     }
@@ -2205,11 +2205,13 @@
         return;
       }
 
+      // Снимаем блокировку сразу после сброса микрофона и интерфейса, чтобы можно было
+      // сразу говорить следующую фразу без ожидания сетевого перевода
+      stoppingMic = false;
+
       try {
         await commitAndTranslate(prevSide, capturedText, true);
-      } finally {
-        stoppingMic = false;
-      }
+      } catch (_) {}
     }
 
     /**
@@ -2298,8 +2300,12 @@
       }
 
       if (micPermissionGranted) {
-        startRecognizerInstance(side, langKey, token, 0);
-        startSignalMeter(side, token, langKey);
+        startDelayTimer = setTimeout(() => {
+          startDelayTimer = null;
+          if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+          startRecognizerInstance(side, langKey, token, 0);
+          startSignalMeter(side, token, langKey);
+        }, 120);
         return;
       }
 
