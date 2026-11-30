@@ -1497,8 +1497,8 @@
     }
 
     // =========================================================================
-    // 5. ПЛАВНЫЙ 5-СЕКУНДНЫЙ ТАЙМЕР ПАУЗЫ (REQUESTANIMATIONFRAME),
-    //    МОНИТОР АУДИОСИГНАЛА И НЕПРЕРЫВНОЕ РАСПОЗНАВАНИЕ РЕЧИ (5 ЯЗЫКОВ)
+    // 5. ПЛАВНЫЙ 5-СЕКУНДНЫЙ ТАЙМЕР ПАУЗЫ (REQUESTANIMATIONFRAME)
+    //    И НЕПРЕРЫВНОЕ РАСПОЗНАВАНИЕ РЕЧИ БЕЗ КОНФЛИКТОВ В SAFARI (5 ЯЗЫКОВ)
     // =========================================================================
     const PAUSE_DURATION_MS = 5000;
 
@@ -1510,47 +1510,14 @@
     let restartTimer = null;
     let startDelayTimer = null;
     let restartAttempts = 0;
+    let pulseTimer = null;
 
-    // Отслеживание состояния разрешения на микрофон (чтобы запрашивать доступ строго один раз и не сворачивать окно)
     let micPermissionGranted = false;
     try {
       if (localStorage.getItem("v10v_mic_granted") === "1") {
         micPermissionGranted = true;
       }
     } catch (_) {}
-
-    if (navigator.permissions && typeof navigator.permissions.query === "function") {
-      try {
-        navigator.permissions
-          .query({ name: "microphone" })
-          .then((status) => {
-            if (status.state === "granted") {
-              micPermissionGranted = true;
-              try {
-                localStorage.setItem("v10v_mic_granted", "1");
-              } catch (_) {}
-            } else if (status.state === "denied") {
-              micPermissionGranted = false;
-            }
-            status.onchange = () => {
-              micPermissionGranted = status.state === "granted";
-              try {
-                if (micPermissionGranted) {
-                  localStorage.setItem("v10v_mic_granted", "1");
-                } else {
-                  localStorage.removeItem("v10v_mic_granted");
-                }
-              } catch (_) {}
-            };
-          })
-          .catch(() => {});
-      } catch (_) {}
-    }
-
-    let audioCtx = null;
-    let analyserNode = null;
-    let meterStream = null;
-    let meterRafId = null;
 
     let rafId = null;
     let lastRafTime = 0;
@@ -1573,26 +1540,9 @@
     }
 
     function stopSignalMeter() {
-      if (meterRafId !== null) {
-        cancelAnimationFrame(meterRafId);
-        meterRafId = null;
-      }
-      if (meterStream) {
-        try {
-          meterStream.getTracks().forEach((tr) => {
-            try {
-              tr.stop();
-            } catch (_) {}
-          });
-        } catch (_) {}
-        meterStream = null;
-      }
-      analyserNode = null;
-      if (audioCtx) {
-        try {
-          audioCtx.close().catch(() => {});
-        } catch (_) {}
-        audioCtx = null;
+      if (pulseTimer !== null) {
+        clearInterval(pulseTimer);
+        pulseTimer = null;
       }
       const sigBot = document.getElementById("sigBot");
       const sigTop = document.getElementById("sigTop");
@@ -1600,62 +1550,20 @@
       if (sigTop) sigTop.style.width = "8%";
     }
 
-    function startSignalMeter(side, token, langKey) {
+    function startSignalMeter(side, token) {
       stopSignalMeter();
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-
-      navigator.mediaDevices
-        .getUserMedia({ audio: true })
-        .then((stream) => {
-          if (token !== sessionToken || whoSpeaking !== side || stoppingMic) {
-            stream.getTracks().forEach((t) => {
-              try {
-                t.stop();
-              } catch (_) {}
-            });
-            return;
-          }
-          meterStream = stream;
-          const ctx = new AudioContextClass();
-          audioCtx = ctx;
-          if (ctx.state === "suspended") {
-            ctx.resume().catch(() => {});
-          }
-          const src = ctx.createMediaStreamSource(stream);
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 256;
-          analyser.smoothingTimeConstant = 0.65;
-          src.connect(analyser);
-          analyserNode = analyser;
-
-          const dataArr = new Uint8Array(analyser.frequencyBinCount);
-          const fillEl = document.getElementById(side === "bot" ? "sigBot" : "sigTop");
-
-          const tick = () => {
-            if (token !== sessionToken || whoSpeaking !== side || !analyserNode) {
-              return;
-            }
-            analyserNode.getByteTimeDomainData(dataArr);
-            let peak = 0;
-            for (let i = 0; i < dataArr.length; i++) {
-              const diff = Math.abs(dataArr[i] - 128);
-              if (diff > peak) peak = diff;
-            }
-            const pct = Math.max(8, Math.min(100, Math.round((peak / 64) * 100)));
-            if (fillEl) {
-              fillEl.style.width = `${pct}%`;
-            }
-            if (peak > 14) {
-              dampResetCountdownOnSpeech(side, token);
-              refreshYellowBox(side, langKey);
-            }
-            meterRafId = requestAnimationFrame(tick);
-          };
-          meterRafId = requestAnimationFrame(tick);
-        })
-        .catch(() => {});
+      const fillEl = document.getElementById(side === "bot" ? "sigBot" : "sigTop");
+      if (!fillEl) return;
+      let step = 0;
+      pulseTimer = setInterval(() => {
+        if (token !== sessionToken || whoSpeaking !== side) {
+          stopSignalMeter();
+          return;
+        }
+        step = (step + 1) % 6;
+        const widths = ["24%", "58%", "86%", "64%", "40%", "18%"];
+        fillEl.style.width = widths[step];
+      }, 180);
     }
 
     function getColorForRatio(ratio) {
@@ -1801,7 +1709,6 @@
 
       const cleanTranscript = (transcriptText || "").trim();
       box.classList.add("active-yellow-box");
-      // Показываем локализованную подсказку («Слухаю…», «Слушаю…» и т.д.) только до появления первого символа речи
       if (capEl) capEl.textContent = cleanTranscript ? "" : (captionText || "");
       textEl.textContent = cleanTranscript;
       box.scrollTop = box.scrollHeight;
@@ -1862,10 +1769,6 @@
       }
     }
 
-    /**
-     * Извлекает финальные и промежуточные фрагменты распознанной речи из event.results
-     * начиная с event.resultIndex до event.results.length для мгновенного вывода жёлтым текстом.
-     */
     function extractTranscriptFromEvent(ev) {
       const finals = [];
       const interims = [];
@@ -1936,7 +1839,6 @@
 
       recognizer = rec;
 
-      // Фиксируем точный BCP-47 язык выбранной панели до запуска распознавания
       rec.lang = targetLocale;
       rec.interimResults = true;
       rec.continuous = true;
@@ -1991,34 +1893,23 @@
           try {
             localStorage.removeItem("v10v_mic_granted");
           } catch (_) {}
-          requestMicrophoneAccessAndReleaseStream().then((perm) => {
-            if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
-            if (perm.ok) {
-              micPermissionGranted = true;
-              try {
-                localStorage.setItem("v10v_mic_granted", "1");
-              } catch (_) {}
-              clearPanelStatus(side);
-              startRecognizerInstance(side, langKey, token, idx);
-              startSignalMeter(side, token, langKey);
-              return;
-            }
-            clearTimers();
-            stopCountdown();
-            const deniedMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера или введите текст ниже.";
-            setPanelStatus(side, deniedMsg, "error");
-            setTimeout(() => {
-              if (token === sessionToken) stopRecording(false);
-            }, 2600);
-          });
+          clearTimers();
+          stopCountdown();
+          stopSignalMeter();
+          const deniedMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера или введите текст ниже.";
+          setPanelStatus(side, deniedMsg, "error");
+          setTimeout(() => {
+            if (token === sessionToken) stopRecording(false);
+          }, 2600);
           return;
         }
 
         if (errCode === "audio-capture") {
           restartAttempts += 1;
-          if (restartAttempts > 5) {
+          if (restartAttempts > 6) {
             clearTimers();
             stopCountdown();
+            stopSignalMeter();
             const capMsg = "Микрофон не обнаружен или занят другим приложением. Можно ввести текст в поле ниже.";
             setPanelStatus(side, capMsg, "error");
             setTimeout(() => {
@@ -2027,7 +1918,7 @@
             return;
           }
           if (interimText.trim()) flushInterimToCommitted();
-          scheduleCleanRestart(side, langKey, token, idx, 320);
+          scheduleCleanRestart(side, langKey, token, idx, 280);
           return;
         }
 
@@ -2035,11 +1926,11 @@
           flushInterimToCommitted();
         }
         restartAttempts += 1;
-        if (restartAttempts > 30) {
+        if (restartAttempts > 50) {
           restartAttempts = 1;
         }
         refreshYellowBox(side, langKey);
-        const delayMs = errCode === "network" ? Math.min(1200, 300 + restartAttempts * 120) : 180;
+        const delayMs = errCode === "network" ? Math.min(1200, 300 + restartAttempts * 120) : 160;
         scheduleCleanRestart(side, langKey, token, idx, delayMs);
       };
 
@@ -2049,7 +1940,7 @@
           flushInterimToCommitted();
           refreshYellowBox(side, langKey);
         }
-        const delay = receivedSpeechInRun ? 120 : 200;
+        const delay = receivedSpeechInRun ? 120 : 180;
         scheduleCleanRestart(side, langKey, token, idx, delay);
       };
 
@@ -2066,7 +1957,7 @@
       }
     }
 
-    function scheduleCleanRestart(side, langKey, token, localeIdx, delayMs = 200) {
+    function scheduleCleanRestart(side, langKey, token, localeIdx, delayMs = 180) {
       clearTimers();
       restartTimer = setTimeout(() => {
         restartTimer = null;
@@ -2076,16 +1967,6 @@
     }
 
     async function stopRecording(commitPhrase = false) {
-      if (stoppingMic && !commitPhrase) {
-        clearTimers();
-        stopCountdown();
-        stopSignalMeter();
-        return;
-      }
-
-      stoppingMic = true;
-      sessionToken += 1;
-      restartAttempts = 0;
       clearTimers();
       stopCountdown();
       stopSignalMeter();
@@ -2093,6 +1974,10 @@
       const prevSide = whoSpeaking;
       flushInterimToCommitted();
       const capturedText = committedSegments.join(" ").replace(/\s+/g, " ").trim();
+
+      stoppingMic = true;
+      sessionToken += 1;
+      restartAttempts = 0;
 
       whoSpeaking = null;
       committedSegments = [];
@@ -2124,38 +2009,6 @@
       }
     }
 
-    /**
-     * Запрашивает разрешение на микрофон через getUserMedia({ audio: true }) и сразу
-     * останавливает треки до запуска SpeechRecognition.
-     */
-    async function requestMicrophoneAccessAndReleaseStream() {
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
-        return { ok: true, errorMsg: "" };
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        try {
-          stream.getTracks().forEach((track) => {
-            try {
-              track.stop();
-            } catch (_) {}
-          });
-        } catch (_) {}
-        return { ok: true, errorMsg: "" };
-      } catch (err) {
-        const name = err && err.name ? String(err.name) : "";
-        let errorMsg = "Ошибка доступа к микрофону. Проверьте разрешения браузера.";
-        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          errorMsg = "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера.";
-        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-          errorMsg = "Микрофон не найден на устройстве.";
-        } else if (name === "NotReadableError" || name === "TrackStartError") {
-          errorMsg = "Микрофон занят другим приложением.";
-        }
-        return { ok: false, errorMsg };
-      }
-    }
-
     async function toggleMic(side) {
       if (whoSpeaking === side) {
         await stopRecording(true);
@@ -2179,7 +2032,6 @@
         : document.getElementById("selTop").value;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-      // Открываем жёлтое окно речи и запускаем таймер, чтобы окно не исчезало при запросе разрешения
       whoSpeaking = side;
       committedSegments = [];
       interimText = "";
@@ -2191,11 +2043,11 @@
       clearPanelStatus(side);
       showYellowBox(side, getLocalizedYellowCaption(langKey), "");
       startCountdown(side, token);
+      startSignalMeter(side, token);
 
       if (!SpeechRec) {
         const noSpeechMsg = "Web Speech API недоступен в этом окружении — используйте ввод текста и кнопку «Готово».";
         setPanelStatus(side, noSpeechMsg, "error");
-        startSignalMeter(side, token, langKey);
         return;
       }
 
@@ -2209,36 +2061,11 @@
         return;
       }
 
-      if (micPermissionGranted) {
+      startDelayTimer = setTimeout(() => {
+        startDelayTimer = null;
+        if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
         startRecognizerInstance(side, langKey, token, 0);
-        startSignalMeter(side, token, langKey);
-        return;
-      }
-
-      const perm = await requestMicrophoneAccessAndReleaseStream();
-      if (token !== sessionToken || whoSpeaking !== side || stoppingMic) {
-        return;
-      }
-
-      if (!perm.ok) {
-        clearTimers();
-        stopCountdown();
-        setPanelStatus(side, perm.errorMsg, "error");
-        setTimeout(() => {
-          if (token === sessionToken) stopRecording(false);
-        }, 2600);
-        return;
-      }
-
-      micPermissionGranted = true;
-      try {
-        localStorage.setItem("v10v_mic_granted", "1");
-      } catch (_) {}
-
-      clearPanelStatus(side);
-      refreshYellowBox(side, langKey);
-      startRecognizerInstance(side, langKey, token, 0);
-      startSignalMeter(side, token, langKey);
+      }, 90);
     }
 
     // =========================================================================
