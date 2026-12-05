@@ -13,7 +13,7 @@
     href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23081122'/%3E%3Crect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%237dd3fc' stroke-width='4'/%3E%3Ctext x='90' y='72' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='900'%3E%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%3C/text%3E%3Cdefs%3E%3ClinearGradient id='v10vGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%23ffd500'/%3E%3Cstop offset='100%25' stop-color='%23ffd500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='90' y='132' text-anchor='middle' fill='url(%23v10vGrad)' font-family='Arial,Helvetica,sans-serif' font-size='56' font-weight='900'%3EV10V%3C/text%3E%3C/svg%3E"
   />
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%20V10V%20%E2%80%94%20%D0%9F%D0%95%D0%A0%D0%95%D0%92%D0%9E%D0%94%20%D0%9E%D0%A2%20%D0%9B%D0%98%D0%A6%D0%90%20%D0%9A%20%D0%9B%D0%98%D0%A6%D0%A3%22%2C%22short_name%22%3A%22V10V%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23081122%22%2C%22theme_color%22%3A%22%23081122%22%7D" />
-  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (Версия 1.4)</title>
+  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (1.4.v3.7 lang)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Глубокая тёмно-синяя палитра и шрифт Arial во всех элементах (Версия 1.4) */
@@ -296,18 +296,18 @@
       background-color: transparent;
       border: none;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 18.5px;
       font-weight: 700;
       cursor: pointer;
       outline: none;
       padding: 0 2px;
-      max-width: 155px;
+      max-width: 185px;
     }
 
     .lang-select-50 option {
       background-color: var(--navy-panel);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 700;
     }
 
@@ -533,6 +533,12 @@
       line-height: 1.25;
       outline: none;
       user-select: text;
+    }
+
+    .text-in::placeholder {
+      font-weight: 300;
+      color: rgba(158, 180, 216, 0.52);
+      letter-spacing: 0.2px;
     }
 
     .text-in:focus {
@@ -815,8 +821,8 @@
       }
 
       .lang-select-50 {
-        font-size: 13px;
-        max-width: 94px;
+        font-size: 15.5px;
+        max-width: 118px;
       }
 
       .speak-header-btn {
@@ -887,7 +893,7 @@
     }
   </style>
 </head>
-<body data-version="Версия 1.4">
+<body data-version="1.4.v3.7 lang">
   <!-- 1. Стартовый экран (Версия 1.4) -->
   <section id="startScreen" class="screen active">
     <div class="start-shell">
@@ -1107,7 +1113,7 @@
   <div class="modal-bg" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
     <div class="modal-box">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · Версия 1.4 · Словари и направления</h3>
+        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · 1.4.v3.7 lang · Словари и направления</h3>
         <button type="button" class="m-btn alt" id="btnCloseMenu">Закрыть</button>
       </div>
 
@@ -1157,7 +1163,7 @@
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3
     // =========================================================================
-    const APP_VERSION = "Версия 1.4";
+    const APP_VERSION = "1.4.v3.7 lang";
 
     const LANGS = {
       uk: {
