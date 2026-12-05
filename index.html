@@ -644,6 +644,13 @@
       box-shadow: 0 0 16px rgba(59, 130, 246, 0.8), inset 0 0 6px rgba(255, 255, 255, 0.25);
     }
 
+    .c-btn.gemini-active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border-color: #bae6fd;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.85), inset 0 0 6px rgba(255, 255, 255, 0.3);
+    }
+
     .c-btn.clear-flash-red {
       background-color: var(--red-stop);
       border-color: var(--red-hover);
@@ -746,6 +753,30 @@
       align-self: center;
     }
 
+    /* Адаптивная подстройка под iPad (широкие экраны) и iPhone (узкие и невысокие экраны) */
+    @media (min-width: 768px) {
+      .start-shell {
+        max-width: 740px;
+        padding: 26px 24px;
+      }
+
+      .sides-grid {
+        gap: 16px;
+      }
+
+      .lang-choice-btn {
+        font-size: 15px;
+        padding: 10px 14px;
+      }
+
+      .c-btn {
+        min-width: 86px;
+        height: 40px;
+        padding: 0 15px;
+        font-size: 14px;
+      }
+    }
+
     @media (max-width: 520px) {
       .sides-grid {
         grid-template-columns: 1fr 1fr;
@@ -767,39 +798,85 @@
         padding: 6px 7px;
       }
 
+      .half-panel {
+        padding: 6px 8px;
+        gap: 5px;
+      }
+
+      .lang-speaker-strip {
+        padding: 5px 8px;
+        min-height: 40px;
+      }
+
       .lang-select-50 {
         font-size: 13px;
-        max-width: 98px;
+        max-width: 94px;
+      }
+
+      .speak-header-btn {
+        padding: 7px 9px;
+        min-height: 32px;
+        font-size: 12.5px;
       }
 
       .countdown-meter {
-        min-width: 76px;
+        min-width: 72px;
         padding: 3px 5px;
       }
 
       .countdown-track {
-        width: 32px;
+        width: 28px;
       }
 
       .done-btn,
       .mic-blue-btn {
-        width: 84px;
+        width: 80px;
+        height: 36px;
         padding: 0 6px;
         font-size: 12px;
       }
 
+      .text-in {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+
+      .center-bar {
+        gap: 5px;
+        padding: 5px 6px;
+      }
+
       .c-btn {
-        min-width: 56px;
-        padding: 0 8px;
-        font-size: 12px;
+        min-width: 50px;
+        height: 34px;
+        padding: 0 7px;
+        font-size: 11.5px;
       }
 
       .msg-line {
         font-size: 17px;
+        padding: 7px 9px;
       }
 
       .live-transcript-yellow {
         font-size: 17px;
+      }
+    }
+
+    @media (max-height: 620px) {
+      .half-panel {
+        padding: 4px 8px;
+        gap: 4px;
+      }
+      .lang-speaker-strip {
+        min-height: 36px;
+        padding: 4px 8px;
+      }
+      .center-bar {
+        padding: 4px 6px;
+      }
+      .c-btn {
+        height: 32px;
       }
     }
   </style>
@@ -937,6 +1014,11 @@
       <button type="button" class="c-btn" id="btnClear" title="Очистить сообщения">
         <span>Очистить</span>
       </button>
+
+      <!-- Кнопка переключения перевода Gemini AI (справа после «Очистить») -->
+      <button type="button" class="c-btn" id="btnGeminiAi" title="Перевод через Gemini AI (авторежим / ручное переключение)">
+        <span>Gemini AI</span>
+      </button>
     </div>
 
     <!-- Нижняя панель: Я -->
@@ -1026,6 +1108,14 @@
         </button>
       </div>
 
+      <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Gemini AI переводчик (ключ хранится только в вашем браузере)</div>
+      <div class="m-row">
+        <input type="password" id="geminiApiKeyIn" placeholder="Вставьте Gemini API Key (AIza...)" autocomplete="off" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid var(--navy-border);background-color:var(--navy-base);color:var(--text-main);font-size:13px;user-select:text;" />
+        <button type="button" class="m-btn" id="btnSaveGeminiKey">Сохранить</button>
+        <button type="button" class="m-btn alt" id="btnClearGeminiKey">Удалить</button>
+      </div>
+      <div id="geminiKeyHint" class="text-[11px] text-slate-300 mb-2"></div>
+
       <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Направления словарей (5 языков: uk, ru, en, nl, pl)</div>
       <div id="dictDirectionsGrid" class="grid grid-cols-2 gap-1.5 text-xs mb-2"></div>
 
@@ -1051,7 +1141,7 @@
 
   <script>
     // =========================================================================
-    // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3.5
+    // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3
     // =========================================================================
     const APP_VERSION = "Версия 1.3.5";
 
@@ -1154,12 +1244,40 @@
       } catch (_) {}
     }
 
+    const GEMINI_KEY_STORAGE = "v10v_gemini_api_key_v1";
+    const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+
+    function loadGeminiApiKey() {
+      try {
+        return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function saveGeminiApiKey(key) {
+      try {
+        const clean = (key || "").trim();
+        if (clean) {
+          localStorage.setItem(GEMINI_KEY_STORAGE, clean);
+        } else {
+          localStorage.removeItem(GEMINI_KEY_STORAGE);
+        }
+      } catch (_) {}
+    }
+
     const state = {
       version: APP_VERSION,
       myLang: "uk",
       partnerLang: "en",
       flipTop180: false,
-      userDict: loadUserDictionary()
+      userDict: loadUserDictionary(),
+      geminiApiKey: loadGeminiApiKey(),
+      // Логика авторежима и ручного контроля Gemini AI:
+      // manualAiDisabled = false -> авторежим включён (при старте каждой сессии сбрасывается в false)
+      // aiActiveGlow = true -> кнопка «Gemini AI» подсвечена голубым, перевод идёт через Gemini AI
+      manualAiDisabled: false,
+      aiActiveGlow: false
     };
 
     let whoSpeaking = null;
@@ -1209,6 +1327,11 @@
       const btnRotate = document.getElementById("btnRotate");
       if (btnRotate) {
         btnRotate.classList.toggle("active-toggle", state.flipTop180);
+      }
+      const btnGemini = document.getElementById("btnGeminiAi");
+      if (btnGemini) {
+        btnGemini.classList.toggle("gemini-active", Boolean(state.aiActiveGlow));
+        btnGemini.setAttribute("aria-pressed", state.aiActiveGlow ? "true" : "false");
       }
     }
 
@@ -1556,14 +1679,120 @@
       return clean;
     }
 
-    async function translatePhrase(text, fromLang, toLang) {
-      const clean = (text || "").trim();
-      if (!clean) return "";
-      if (fromLang === toLang) return clean;
+    async function callGeminiTranslate(text, fromLang, toLang, timeoutMs = 6500) {
+      const apiKey = (state.geminiApiKey || loadGeminiApiKey() || "").trim();
+      if (!apiKey || navigator.onLine === false) {
+        throw new Error("NO_KEY_OR_OFFLINE");
+      }
 
-      const localMatch = lookupLocalPhrase(clean, fromLang, toLang);
-      if (localMatch) return localMatch;
+      const srcName = (LANGS[fromLang] && LANGS[fromLang].name) || fromLang;
+      const dstName = (LANGS[toLang] && LANGS[toLang].name) || toLang;
+      const promptInstruction = `You are a real-time face-to-face interpreter. Translate the user's phrase naturally and accurately from ${srcName} (${fromLang}) into ${dstName} (${toLang}). Return ONLY the translated text without quotes, explanations, or extra formatting.`;
 
+      for (const modelName of GEMINI_MODELS) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller
+          ? setTimeout(() => {
+              try {
+                controller.abort();
+              } catch (_) {}
+            }, timeoutMs)
+          : null;
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: promptInstruction }]
+              },
+              contents: [
+                {
+                  parts: [{ text }]
+                }
+              ],
+              generationConfig: {
+                temperature: 0.2
+              }
+            }),
+            signal: controller ? controller.signal : undefined
+          });
+
+          if (!res.ok) {
+            if (res.status === 400 || res.status === 401 || res.status === 403) {
+              throw new Error(`GEMINI_AUTH_${res.status}`);
+            }
+            continue;
+          }
+
+          const data = await res.json();
+          const out =
+            data &&
+            Array.isArray(data.candidates) &&
+            data.candidates[0] &&
+            data.candidates[0].content &&
+            Array.isArray(data.candidates[0].content.parts)
+              ? data.candidates[0].content.parts
+                  .map((p) => (p && typeof p.text === "string" ? p.text : ""))
+                  .join("")
+                  .trim()
+              : "";
+
+          if (out) {
+            return out;
+          }
+        } catch (err) {
+          if (err && String(err.message || "").startsWith("GEMINI_AUTH_")) {
+            throw err;
+          }
+        } finally {
+          if (timer !== null) clearTimeout(timer);
+        }
+      }
+
+      throw new Error("GEMINI_UNAVAILABLE");
+    }
+
+    async function probeGeminiAvailability(timeoutMs = 4500) {
+      const apiKey = (state.geminiApiKey || loadGeminiApiKey() || "").trim();
+      if (!apiKey || navigator.onLine === false) return false;
+      try {
+        const res = await callGeminiTranslate("OK", "en", "uk", timeoutMs);
+        return Boolean(res && res.trim());
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function initAutoGeminiSession() {
+      // При старте каждой новой сессии сбрасываем ручное отключение и пробуем автоматически подключить Gemini AI
+      state.manualAiDisabled = false;
+      state.geminiApiKey = loadGeminiApiKey();
+
+      if (!state.geminiApiKey || navigator.onLine === false) {
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        return false;
+      }
+
+      // Предварительно подсвечиваем авторежим при наличии ключа и проверяем реальную доступность
+      state.aiActiveGlow = true;
+      syncControlsVisualState();
+
+      const ok = await probeGeminiAvailability(4500);
+      if (!state.manualAiDisabled) {
+        state.aiActiveGlow = ok;
+        syncControlsVisualState();
+      }
+      return ok;
+    }
+
+    async function translateWithMachineFallback(clean, fromLang, toLang) {
       const chunks = splitTextForTranslation(clean, 420);
       if (!chunks.length) return "";
       if (chunks.length === 1) {
@@ -1576,6 +1805,37 @@
         if (res) translatedParts.push(res);
       }
       return translatedParts.join(" ").replace(/\s+/g, " ").trim();
+    }
+
+    async function translatePhrase(text, fromLang, toLang) {
+      const clean = (text || "").trim();
+      if (!clean) return "";
+      if (fromLang === toLang) return clean;
+
+      const localMatch = lookupLocalPhrase(clean, fromLang, toLang);
+      if (localMatch) return localMatch;
+
+      // Если пользователь не отключал AI вручную в текущей сессии — пробуем Gemini AI (авторежим + автовосстановление)
+      if (!state.manualAiDisabled) {
+        try {
+          const aiTranslated = await callGeminiTranslate(clean, fromLang, toLang, 6500);
+          if (aiTranslated) {
+            if (!state.aiActiveGlow) {
+              state.aiActiveGlow = true;
+              syncControlsVisualState();
+            }
+            return aiTranslated;
+          }
+        } catch (_) {
+          // При любом сбое Gemini AI автоматически гасит подсветку и переходит на машинный перевод
+          if (state.aiActiveGlow) {
+            state.aiActiveGlow = false;
+            syncControlsVisualState();
+          }
+        }
+      }
+
+      return await translateWithMachineFallback(clean, fromLang, toLang);
     }
 
     function appendToFeed(feedId, text) {
@@ -2289,7 +2549,28 @@
         .replace(/"/g, "&quot;");
     }
 
+    function renderGeminiKeyMenuStatus() {
+      const keyIn = document.getElementById("geminiApiKeyIn");
+      const hintEl = document.getElementById("geminiKeyHint");
+      const currentKey = loadGeminiApiKey();
+      state.geminiApiKey = currentKey;
+      if (keyIn) {
+        keyIn.value = currentKey;
+      }
+      if (hintEl) {
+        if (currentKey) {
+          const masked = currentKey.length > 10
+            ? `${currentKey.slice(0, 6)}••••${currentKey.slice(-4)}`
+            : "••••••";
+          hintEl.textContent = `Ключ сохранён локально (${masked}). Работает автоподключение Gemini AI.`;
+        } else {
+          hintEl.textContent = "Ключ не задан — без ключа работает стандартный машинный перевод.";
+        }
+      }
+    }
+
     function renderMenuContent() {
+      renderGeminiKeyMenuStatus();
       const pairsGrid = document.getElementById("dictDirectionsGrid");
       if (pairsGrid) {
         const codes = Object.keys(LANGS);
@@ -2378,14 +2659,105 @@
       document.getElementById("startScreen").classList.remove("active");
       document.getElementById("chatScreen").classList.add("active");
       syncBadgeVisibility();
+      // Новая сессия: сбрасываем ручное отключение и запускаем автоподключение Gemini AI
+      initAutoGeminiSession();
     });
 
     document.getElementById("btnBack").addEventListener("click", async () => {
       await stopRecording(false);
       stopSpeech();
+      // Конец сессии: сбрасываем ручное отключение для следующего запуска
+      state.manualAiDisabled = false;
+      state.aiActiveGlow = false;
+      syncControlsVisualState();
       document.getElementById("chatScreen").classList.remove("active");
       document.getElementById("startScreen").classList.add("active");
       syncBadgeVisibility();
+    });
+
+    // Кнопка «Gemini AI» на центральной панели (справа после «Очистить»)
+    let geminiToggleBusy = false;
+    document.getElementById("btnGeminiAi").addEventListener("click", async () => {
+      if (geminiToggleBusy) return;
+
+      // Если AI сейчас включён и светится голубым -> ручное отключение до конца сессии или следующего нажатия
+      if (state.aiActiveGlow) {
+        state.manualAiDisabled = true;
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        setPanelStatus("bot", "Gemini AI отключён вручную — работает машинный перевод.", "info");
+        setTimeout(() => clearPanelStatus("bot"), 2200);
+        return;
+      }
+
+      // Если AI выключен -> пробуем подключиться вручную
+      geminiToggleBusy = true;
+      state.geminiApiKey = loadGeminiApiKey();
+
+      if (!state.geminiApiKey) {
+        state.manualAiDisabled = true;
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        geminiToggleBusy = false;
+        setPanelStatus("bot", "Нет подключения к Gemini AI: укажите API-ключ в Меню. Работает машинный перевод.", "error");
+        setTimeout(() => clearPanelStatus("bot"), 3200);
+        return;
+      }
+
+      if (navigator.onLine === false) {
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        geminiToggleBusy = false;
+        setPanelStatus("bot", "Нет сети — невозможно подключиться к Gemini AI. Работает машинный перевод.", "error");
+        setTimeout(() => clearPanelStatus("bot"), 3000);
+        return;
+      }
+
+      setPanelStatus("bot", "Подключение к Gemini AI…", "info");
+      const connected = await probeGeminiAvailability(5000);
+      geminiToggleBusy = false;
+
+      if (connected) {
+        state.manualAiDisabled = false;
+        state.aiActiveGlow = true;
+        syncControlsVisualState();
+        setPanelStatus("bot", "Gemini AI подключён.", "info");
+        setTimeout(() => clearPanelStatus("bot"), 1800);
+      } else {
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        setPanelStatus("bot", "Нет возможности подключиться к Gemini AI — остаётся машинный перевод.", "error");
+        setTimeout(() => clearPanelStatus("bot"), 3200);
+      }
+    });
+
+    document.getElementById("btnSaveGeminiKey").addEventListener("click", async () => {
+      const val = document.getElementById("geminiApiKeyIn").value.trim();
+      saveGeminiApiKey(val);
+      state.geminiApiKey = val;
+      renderGeminiKeyMenuStatus();
+      if (val) {
+        setMenuStatus("Ключ Gemini AI сохранён в браузере. Проверяем подключение…");
+        if (!state.manualAiDisabled) {
+          const ok = await probeGeminiAvailability(4500);
+          state.aiActiveGlow = ok;
+          syncControlsVisualState();
+          setMenuStatus(ok ? "Ключ сохранён, Gemini AI подключён!" : "Ключ сохранён, но сервер Gemini сейчас не ответил.");
+        }
+      } else {
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        setMenuStatus("Ключ удалён — используется машинный перевод.");
+      }
+    });
+
+    document.getElementById("btnClearGeminiKey").addEventListener("click", () => {
+      saveGeminiApiKey("");
+      state.geminiApiKey = "";
+      state.aiActiveGlow = false;
+      syncControlsVisualState();
+      renderGeminiKeyMenuStatus();
+      setMenuStatus("Ключ Gemini AI удалён.");
     });
 
     document.getElementById("btnMenu").addEventListener("click", () => {
@@ -2541,6 +2913,23 @@
         e.target.value = "";
       };
       reader.readAsText(file);
+    });
+
+    window.addEventListener("offline", () => {
+      if (state.aiActiveGlow) {
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+      }
+    });
+
+    window.addEventListener("online", async () => {
+      if (!state.manualAiDisabled && document.getElementById("chatScreen").classList.contains("active")) {
+        const ok = await probeGeminiAvailability(4000);
+        if (!state.manualAiDisabled) {
+          state.aiActiveGlow = ok;
+          syncControlsVisualState();
+        }
+      }
     });
 
     highlightStartLanguages();
