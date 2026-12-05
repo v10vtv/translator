@@ -13,10 +13,10 @@
     href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23081122'/%3E%3Crect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%237dd3fc' stroke-width='4'/%3E%3Ctext x='90' y='72' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='900'%3E%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%3C/text%3E%3Cdefs%3E%3ClinearGradient id='v10vGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%23ffd500'/%3E%3Cstop offset='100%25' stop-color='%23ffd500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='90' y='132' text-anchor='middle' fill='url(%23v10vGrad)' font-family='Arial,Helvetica,sans-serif' font-size='56' font-weight='900'%3EV10V%3C/text%3E%3C/svg%3E"
   />
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%20V10V%20%E2%80%94%20%D0%9F%D0%95%D0%A0%D0%95%D0%92%D0%9E%D0%94%20%D0%9E%D0%A2%20%D0%9B%D0%98%D0%A6%D0%90%20%D0%9A%20%D0%9B%D0%98%D0%A6%D0%A3%22%2C%22short_name%22%3A%22V10V%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23081122%22%2C%22theme_color%22%3A%22%23081122%22%7D" />
-  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (Версия 1.3.5)</title>
+  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (Версия 1.4)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Глубокая тёмно-синяя палитра и шрифт Arial во всех элементах (Версия 1.3.5) */
+    /* Глубокая тёмно-синяя палитра и шрифт Arial во всех элементах (Версия 1.4) */
     :root {
       --navy-base: #081122;
       --navy-panel: #0d1b36;
@@ -409,10 +409,16 @@
       display: flex;
     }
 
-    .panel-status-strip.is-error {
-      border-color: #ef4444;
-      background-color: rgba(69, 10, 10, 0.78);
-      color: #fecaca;
+    .panel-status-strip.is-error,
+    .panel-status-strip.is-red-box {
+      border: 2px solid #ef4444;
+      border-radius: 10px;
+      background-color: #7f1d1d;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 11px;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
     }
 
     /* Лента сообщений */
@@ -881,8 +887,8 @@
     }
   </style>
 </head>
-<body data-version="Версия 1.3.5">
-  <!-- 1. Стартовый экран (Версия 1.3.5) -->
+<body data-version="Версия 1.4">
+  <!-- 1. Стартовый экран (Версия 1.4) -->
   <section id="startScreen" class="screen active">
     <div class="start-shell">
       <div class="floating-v10v-corner" id="floatingV10vBadge" aria-label="СПЕЦИАЛЬНО V10V">
@@ -921,7 +927,7 @@
     </div>
   </section>
 
-  <!-- 2. Экран разговора 50/50 (Версия 1.3.5) -->
+  <!-- 2. Экран разговора 50/50 (Версия 1.4) -->
   <section id="chatScreen" class="screen">
     <!-- Верхняя панель: собеседник -->
     <div class="half-panel half-top" id="panelTop">
@@ -1093,7 +1099,7 @@
   <div class="modal-bg" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
     <div class="modal-box">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · Версия 1.3.5 · Словари и направления</h3>
+        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · Версия 1.4 · Словари и направления</h3>
         <button type="button" class="m-btn alt" id="btnCloseMenu">Закрыть</button>
       </div>
 
@@ -1143,7 +1149,7 @@
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3
     // =========================================================================
-    const APP_VERSION = "Версия 1.3.5";
+    const APP_VERSION = "Версия 1.4";
 
     const LANGS = {
       uk: {
@@ -1245,7 +1251,7 @@
     }
 
     const GEMINI_KEY_STORAGE = "v10v_gemini_api_key_v1";
-    const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+    const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-2.5-flash-lite"];
 
     function loadGeminiApiKey() {
       try {
@@ -1679,15 +1685,83 @@
       return clean;
     }
 
-    async function callGeminiTranslate(text, fromLang, toLang, timeoutMs = 6500) {
+    function classifyGeminiError(err, httpStatus, apiMessage) {
+      const raw = `${httpStatus || ""} ${apiMessage || ""} ${(err && (err.name || err.message)) || ""}`.toLowerCase();
+
+      if (navigator.onLine === false || raw.includes("failed to fetch") || raw.includes("networkerror") || raw.includes("load failed")) {
+        return {
+          code: "NO_CONNECTION",
+          redMessage: "Нет подключения к интернету или серверу Gemini AI — работает обычный перевод."
+        };
+      }
+      if (err && err.name === "AbortError") {
+        return {
+          code: "TIMEOUT",
+          redMessage: "Превышено время ожидания ответа от Gemini AI — работает обычный перевод."
+        };
+      }
+      if (httpStatus === 429 || raw.includes("resource_exhausted") || raw.includes("quota") || raw.includes("rate limit") || raw.includes("exceeded")) {
+        return {
+          code: "QUOTA_EXCEEDED",
+          redMessage: "Превышен бесплатный лимит запросов/токенов Gemini AI — работает обычный перевод."
+        };
+      }
+      if (httpStatus === 401 || httpStatus === 403 || raw.includes("api_key_invalid") || raw.includes("permission_denied") || raw.includes("api key not valid")) {
+        return {
+          code: "INVALID_KEY",
+          redMessage: "Неверный или заблокированный API-ключ Gemini AI — проверьте ключ в «Меню»."
+        };
+      }
+      if (httpStatus === 400) {
+        return {
+          code: "BAD_REQUEST",
+          redMessage: "Ошибка запроса к Gemini AI (проверьте API-ключ или длину текста)."
+        };
+      }
+      if (httpStatus === 404) {
+        return {
+          code: "MODEL_NOT_FOUND",
+          redMessage: "Выбранная бесплатная модель Gemini AI недоступна для этого ключа."
+        };
+      }
+      if (httpStatus >= 500 || raw.includes("unavailable") || raw.includes("internal")) {
+        return {
+          code: "SERVER_ERROR",
+          redMessage: "Сервер Gemini AI временно перегружен — работает обычный перевод."
+        };
+      }
+      return {
+        code: "GEMINI_UNAVAILABLE",
+        redMessage: "Нет возможности подключиться к Gemini AI — работает обычный перевод."
+      };
+    }
+
+    async function callGeminiTranslateWithDiag(text, fromLang, toLang, timeoutMs = 6500) {
       const apiKey = (state.geminiApiKey || loadGeminiApiKey() || "").trim();
-      if (!apiKey || navigator.onLine === false) {
-        throw new Error("NO_KEY_OR_OFFLINE");
+      if (!apiKey) {
+        return {
+          ok: false,
+          code: "NO_KEY",
+          redMessage: "Не указан бесплатный API-ключ Gemini AI — откройте «Меню» и вставьте ключ."
+        };
+      }
+      if (navigator.onLine === false) {
+        return {
+          ok: false,
+          code: "NO_CONNECTION",
+          redMessage: "Нет подключения к интернету — работает обычный перевод."
+        };
       }
 
       const srcName = (LANGS[fromLang] && LANGS[fromLang].name) || fromLang;
       const dstName = (LANGS[toLang] && LANGS[toLang].name) || toLang;
       const promptInstruction = `You are a real-time face-to-face interpreter. Translate the user's phrase naturally and accurately from ${srcName} (${fromLang}) into ${dstName} (${toLang}). Return ONLY the translated text without quotes, explanations, or extra formatting.`;
+
+      let lastDiag = {
+        ok: false,
+        code: "GEMINI_UNAVAILABLE",
+        redMessage: "Нет возможности подключиться к Gemini AI — работает обычный перевод."
+      };
 
       for (const modelName of GEMINI_MODELS) {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -1723,14 +1797,23 @@
             signal: controller ? controller.signal : undefined
           });
 
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (_) {
+            data = null;
+          }
+
           if (!res.ok) {
-            if (res.status === 400 || res.status === 401 || res.status === 403) {
-              throw new Error(`GEMINI_AUTH_${res.status}`);
+            const apiMsg = data && data.error && data.error.message ? String(data.error.message) : "";
+            const diag = classifyGeminiError(null, res.status, apiMsg);
+            lastDiag = { ok: false, ...diag };
+            if (diag.code === "INVALID_KEY" || diag.code === "QUOTA_EXCEEDED") {
+              return lastDiag;
             }
             continue;
           }
 
-          const data = await res.json();
           const out =
             data &&
             Array.isArray(data.candidates) &&
@@ -1744,52 +1827,60 @@
               : "";
 
           if (out) {
-            return out;
+            return { ok: true, text: out, model: modelName };
           }
         } catch (err) {
-          if (err && String(err.message || "").startsWith("GEMINI_AUTH_")) {
-            throw err;
+          const diag = classifyGeminiError(err, 0, "");
+          lastDiag = { ok: false, ...diag };
+          if (diag.code === "NO_CONNECTION") {
+            return lastDiag;
           }
         } finally {
           if (timer !== null) clearTimeout(timer);
         }
       }
 
-      throw new Error("GEMINI_UNAVAILABLE");
+      return lastDiag;
+    }
+
+    async function callGeminiTranslate(text, fromLang, toLang, timeoutMs = 6500) {
+      const r = await callGeminiTranslateWithDiag(text, fromLang, toLang, timeoutMs);
+      if (!r.ok) {
+        throw new Error(r.code || "GEMINI_UNAVAILABLE");
+      }
+      return r.text;
     }
 
     async function probeGeminiAvailability(timeoutMs = 4500) {
-      const apiKey = (state.geminiApiKey || loadGeminiApiKey() || "").trim();
-      if (!apiKey || navigator.onLine === false) return false;
-      try {
-        const res = await callGeminiTranslate("OK", "en", "uk", timeoutMs);
-        return Boolean(res && res.trim());
-      } catch (_) {
-        return false;
-      }
+      return await callGeminiTranslateWithDiag("OK", "en", "uk", timeoutMs);
     }
 
     async function initAutoGeminiSession() {
-      // При старте каждой новой сессии сбрасываем ручное отключение и пробуем автоматически подключить Gemini AI
       state.manualAiDisabled = false;
       state.geminiApiKey = loadGeminiApiKey();
 
-      if (!state.geminiApiKey || navigator.onLine === false) {
+      if (!state.geminiApiKey) {
         state.aiActiveGlow = false;
         syncControlsVisualState();
-        return false;
+        return { ok: false, code: "NO_KEY", redMessage: "Не указан API-ключ Gemini AI — добавьте его в «Меню»." };
       }
 
-      // Предварительно подсвечиваем авторежим при наличии ключа и проверяем реальную доступность
+      if (navigator.onLine === false) {
+        state.aiActiveGlow = false;
+        syncControlsVisualState();
+        setPanelStatus("bot", "Нет подключения к интернету — работает обычный перевод.", "error");
+        return { ok: false, code: "NO_CONNECTION", redMessage: "Нет подключения к интернету — работает обычный перевод." };
+      }
+
       state.aiActiveGlow = true;
       syncControlsVisualState();
 
-      const ok = await probeGeminiAvailability(4500);
+      const probe = await probeGeminiAvailability(4500);
       if (!state.manualAiDisabled) {
-        state.aiActiveGlow = ok;
+        state.aiActiveGlow = Boolean(probe && probe.ok);
         syncControlsVisualState();
       }
-      return ok;
+      return probe;
     }
 
     async function translateWithMachineFallback(clean, fromLang, toLang) {
@@ -1815,23 +1906,22 @@
       const localMatch = lookupLocalPhrase(clean, fromLang, toLang);
       if (localMatch) return localMatch;
 
-      // Если пользователь не отключал AI вручную в текущей сессии — пробуем Gemini AI (авторежим + автовосстановление)
       if (!state.manualAiDisabled) {
-        try {
-          const aiTranslated = await callGeminiTranslate(clean, fromLang, toLang, 6500);
-          if (aiTranslated) {
-            if (!state.aiActiveGlow) {
-              state.aiActiveGlow = true;
-              syncControlsVisualState();
-            }
-            return aiTranslated;
-          }
-        } catch (_) {
-          // При любом сбое Gemini AI автоматически гасит подсветку и переходит на машинный перевод
-          if (state.aiActiveGlow) {
-            state.aiActiveGlow = false;
+        const aiRes = await callGeminiTranslateWithDiag(clean, fromLang, toLang, 6500);
+        if (aiRes.ok && aiRes.text) {
+          if (!state.aiActiveGlow) {
+            state.aiActiveGlow = true;
             syncControlsVisualState();
           }
+          return aiRes.text;
+        }
+        if (state.aiActiveGlow) {
+          state.aiActiveGlow = false;
+          syncControlsVisualState();
+        }
+        if (aiRes.redMessage) {
+          setPanelStatus("bot", aiRes.redMessage, "error");
+          setTimeout(() => clearPanelStatus("bot"), 4500);
         }
       }
 
@@ -2680,17 +2770,15 @@
     document.getElementById("btnGeminiAi").addEventListener("click", async () => {
       if (geminiToggleBusy) return;
 
-      // Если AI сейчас включён и светится голубым -> ручное отключение до конца сессии или следующего нажатия
       if (state.aiActiveGlow) {
         state.manualAiDisabled = true;
         state.aiActiveGlow = false;
         syncControlsVisualState();
-        setPanelStatus("bot", "Gemini AI отключён вручную — работает машинный перевод.", "info");
-        setTimeout(() => clearPanelStatus("bot"), 2200);
+        setPanelStatus("bot", "Gemini AI выключен вручную — работает обычный перевод.", "error");
+        setTimeout(() => clearPanelStatus("bot"), 2800);
         return;
       }
 
-      // Если AI выключен -> пробуем подключиться вручную
       geminiToggleBusy = true;
       state.geminiApiKey = loadGeminiApiKey();
 
@@ -2699,8 +2787,8 @@
         state.aiActiveGlow = false;
         syncControlsVisualState();
         geminiToggleBusy = false;
-        setPanelStatus("bot", "Нет подключения к Gemini AI: укажите API-ключ в Меню. Работает машинный перевод.", "error");
-        setTimeout(() => clearPanelStatus("bot"), 3200);
+        setPanelStatus("bot", "Нет API-ключа бесплатного Gemini AI — откройте «Меню» и вставьте ключ.", "error");
+        setTimeout(() => clearPanelStatus("bot"), 4500);
         return;
       }
 
@@ -2708,26 +2796,27 @@
         state.aiActiveGlow = false;
         syncControlsVisualState();
         geminiToggleBusy = false;
-        setPanelStatus("bot", "Нет сети — невозможно подключиться к Gemini AI. Работает машинный перевод.", "error");
-        setTimeout(() => clearPanelStatus("bot"), 3000);
+        setPanelStatus("bot", "Нет подключения к интернету — работает обычный перевод.", "error");
+        setTimeout(() => clearPanelStatus("bot"), 4000);
         return;
       }
 
-      setPanelStatus("bot", "Подключение к Gemini AI…", "info");
-      const connected = await probeGeminiAvailability(5000);
+      setPanelStatus("bot", "Проверка бесплатного доступа Gemini AI…", "info");
+      const diag = await probeGeminiAvailability(5000);
       geminiToggleBusy = false;
 
-      if (connected) {
+      if (diag && diag.ok) {
         state.manualAiDisabled = false;
         state.aiActiveGlow = true;
         syncControlsVisualState();
-        setPanelStatus("bot", "Gemini AI подключён.", "info");
-        setTimeout(() => clearPanelStatus("bot"), 1800);
+        setPanelStatus("bot", `Gemini AI подключён (${diag.model || "free tier"}).`, "info");
+        setTimeout(() => clearPanelStatus("bot"), 2000);
       } else {
         state.aiActiveGlow = false;
         syncControlsVisualState();
-        setPanelStatus("bot", "Нет возможности подключиться к Gemini AI — остаётся машинный перевод.", "error");
-        setTimeout(() => clearPanelStatus("bot"), 3200);
+        const errMsg = (diag && diag.redMessage) || "Нет возможности подключиться к Gemini AI — работает обычный перевод.";
+        setPanelStatus("bot", errMsg, "error");
+        setTimeout(() => clearPanelStatus("bot"), 5000);
       }
     });
 
@@ -2844,7 +2933,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "v10v-dictionary-v1_3.json";
+        a.download = "v10v-dictionary-v1_4.json";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setMenuStatus("Экспортирован JSON.");
@@ -2863,7 +2952,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "v10v-dictionary-v1_3.csv";
+        a.download = "v10v-dictionary-v1_4.csv";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setMenuStatus("Экспортирован CSV.");
