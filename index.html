@@ -1251,7 +1251,8 @@
     }
 
     const GEMINI_KEY_STORAGE = "v10v_gemini_api_key_v1";
-    const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-2.5-flash-lite"];
+    const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
+    let cachedFastGeminiModel = null;
 
     function loadGeminiApiKey() {
       try {
@@ -1755,7 +1756,7 @@
 
       const srcName = (LANGS[fromLang] && LANGS[fromLang].name) || fromLang;
       const dstName = (LANGS[toLang] && LANGS[toLang].name) || toLang;
-      const promptInstruction = `You are a real-time face-to-face interpreter. Translate the user's phrase naturally and accurately from ${srcName} (${fromLang}) into ${dstName} (${toLang}). Return ONLY the translated text without quotes, explanations, or extra formatting.`;
+      const promptInstruction = `Translate ${srcName} (${fromLang}) to ${dstName} (${toLang}). Output only the translation.`;
 
       let lastDiag = {
         ok: false,
@@ -1763,7 +1764,11 @@
         redMessage: "Нет возможности подключиться к Gemini AI — работает обычный перевод."
       };
 
-      for (const modelName of GEMINI_MODELS) {
+      const orderedModels = cachedFastGeminiModel
+        ? [cachedFastGeminiModel, ...GEMINI_MODELS.filter((m) => m !== cachedFastGeminiModel)]
+        : GEMINI_MODELS;
+
+      for (const modelName of orderedModels) {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timer = controller
           ? setTimeout(() => {
@@ -1791,7 +1796,10 @@
                 }
               ],
               generationConfig: {
-                temperature: 0.2
+                temperature: 0.1,
+                thinkingConfig: {
+                  thinkingBudget: 0
+                }
               }
             }),
             signal: controller ? controller.signal : undefined
@@ -1808,6 +1816,9 @@
             const apiMsg = data && data.error && data.error.message ? String(data.error.message) : "";
             const diag = classifyGeminiError(null, res.status, apiMsg);
             lastDiag = { ok: false, ...diag };
+            if (cachedFastGeminiModel === modelName) {
+              cachedFastGeminiModel = null;
+            }
             if (diag.code === "INVALID_KEY" || diag.code === "QUOTA_EXCEEDED") {
               return lastDiag;
             }
@@ -1827,9 +1838,13 @@
               : "";
 
           if (out) {
+            cachedFastGeminiModel = modelName;
             return { ok: true, text: out, model: modelName };
           }
         } catch (err) {
+          if (cachedFastGeminiModel === modelName) {
+            cachedFastGeminiModel = null;
+          }
           const diag = classifyGeminiError(err, 0, "");
           lastDiag = { ok: false, ...diag };
           if (diag.code === "NO_CONNECTION") {
@@ -1907,7 +1922,7 @@
       if (localMatch) return localMatch;
 
       if (!state.manualAiDisabled) {
-        const aiRes = await callGeminiTranslateWithDiag(clean, fromLang, toLang, 6500);
+        const aiRes = await callGeminiTranslateWithDiag(clean, fromLang, toLang, 4200);
         if (aiRes.ok && aiRes.text) {
           if (!state.aiActiveGlow) {
             state.aiActiveGlow = true;
@@ -2822,6 +2837,7 @@
 
     document.getElementById("btnSaveGeminiKey").addEventListener("click", async () => {
       const val = document.getElementById("geminiApiKeyIn").value.trim();
+      cachedFastGeminiModel = null;
       saveGeminiApiKey(val);
       state.geminiApiKey = val;
       renderGeminiKeyMenuStatus();
@@ -2841,6 +2857,7 @@
     });
 
     document.getElementById("btnClearGeminiKey").addEventListener("click", () => {
+      cachedFastGeminiModel = null;
       saveGeminiApiKey("");
       state.geminiApiKey = "";
       state.aiActiveGlow = false;
