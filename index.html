@@ -908,6 +908,8 @@
             <button type="button" class="lang-choice-btn" data-lang="en">🇬🇧 en · English</button>
             <button type="button" class="lang-choice-btn" data-lang="nl">🇳🇱 nl · Nederlands</button>
             <button type="button" class="lang-choice-btn" data-lang="pl">🇵🇱 pl · Polski</button>
+            <button type="button" class="lang-choice-btn" data-lang="de">🇩🇪 de · Deutsch</button>
+            <button type="button" class="lang-choice-btn" data-lang="es">🇪🇸 es · Español</button>
           </div>
         </div>
 
@@ -919,6 +921,8 @@
             <button type="button" class="lang-choice-btn selected-blue" data-lang="en">🇬🇧 en · English</button>
             <button type="button" class="lang-choice-btn" data-lang="nl">🇳🇱 nl · Nederlands</button>
             <button type="button" class="lang-choice-btn" data-lang="pl">🇵🇱 pl · Polski</button>
+            <button type="button" class="lang-choice-btn" data-lang="de">🇩🇪 de · Deutsch</button>
+            <button type="button" class="lang-choice-btn" data-lang="es">🇪🇸 es · Español</button>
           </div>
         </div>
       </div>
@@ -941,6 +945,8 @@
               <option value="en" selected>English</option>
               <option value="nl">Nederlands</option>
               <option value="pl">Polski</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
             </select>
           </span>
         </div>
@@ -1039,6 +1045,8 @@
               <option value="en">English</option>
               <option value="nl">Nederlands</option>
               <option value="pl">Polski</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
             </select>
           </span>
         </div>
@@ -1122,7 +1130,7 @@
       </div>
       <div id="geminiKeyHint" class="text-[11px] text-slate-300 mb-2"></div>
 
-      <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Направления словарей (5 языков: uk, ru, en, nl, pl)</div>
+      <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Направления словарей (7 языков: uk, ru, en, nl, pl, de, es)</div>
       <div id="dictDirectionsGrid" class="grid grid-cols-2 gap-1.5 text-xs mb-2"></div>
 
       <div class="text-xs font-bold text-sky-300 mt-3 mb-1">Пользовательский словарь</div>
@@ -1211,27 +1219,57 @@
         stop: "Stop",
         speak: "Odsłuchaj",
         listenWord: "Słucham…"
+      },
+      de: {
+        flag: "🇩🇪",
+        name: "Deutsch",
+        bcp47: "de-DE",
+        locales: ["de-DE", "de-AT", "de-CH", "de"],
+        write: "Hier schreiben...",
+        done: "Fertig",
+        mic: "Sprechen",
+        stop: "Stopp",
+        speak: "Vorlesen",
+        listenWord: "Höre zu…"
+      },
+      es: {
+        flag: "🇪🇸",
+        name: "Español",
+        bcp47: "es-ES",
+        locales: ["es-ES", "es-MX", "es-US", "es"],
+        write: "Escribe aquí...",
+        done: "Listo",
+        mic: "Hablar",
+        stop: "Parar",
+        speak: "Escuchar",
+        listenWord: "Escuchando…"
       }
     };
 
     const BUILTIN_PHRASES = {
-      "привіт": { ru: "Привет", en: "Hello", nl: "Hallo", pl: "Cześć" },
-      "привет": { uk: "Привіт", en: "Hello", nl: "Hallo", pl: "Cześć" },
-      "hello": { uk: "Привіт", ru: "Привет", nl: "Hallo", pl: "Cześć" },
-      "hallo": { uk: "Привіт", ru: "Привет", en: "Hello", pl: "Cześć" },
-      "cześć": { uk: "Привіт", ru: "Привет", en: "Hello", nl: "Hallo" },
-      "як справи?": { ru: "Как дела?", en: "How are you?", nl: "Hoe gaat het?", pl: "Jak się masz?" },
-      "как дела?": { uk: "Як справи?", en: "How are you?", nl: "Hoe gaat het?", pl: "Jak się masz?" },
-      "дякую": { ru: "Спасибо", en: "Thank you", nl: "Dank je", pl: "Dziękuję" },
-      "спасибо": { uk: "Дякую", en: "Thank you", nl: "Dank je", pl: "Dziękuję" },
-      "thank you": { uk: "Дякую", ru: "Спасибо", nl: "Dank je", pl: "Dziękuję" },
-      "dank je": { uk: "Дякую", ru: "Спасибо", en: "Thank you", pl: "Dziękuję" },
-      "dziękuję": { uk: "Дякую", ru: "Спасибо", en: "Thank you", nl: "Dank je" },
-      "так": { ru: "Да", en: "Yes", nl: "Ja", pl: "Tak" },
-      "да": { uk: "Так", en: "Yes", nl: "Ja", pl: "Tak" },
-      "ja": { uk: "Так", ru: "Да", en: "Yes", pl: "Tak" },
-      "ні": { ru: "Нет", en: "No", nl: "Nee", pl: "Nie" },
-      "нет": { uk: "Ні", en: "No", nl: "Nee", pl: "Nie" }
+      "привіт": { ru: "Привет", en: "Hello", nl: "Hallo", pl: "Cześć", de: "Hallo", es: "Hola" },
+      "привет": { uk: "Привіт", en: "Hello", nl: "Hallo", pl: "Cześć", de: "Hallo", es: "Hola" },
+      "hello": { uk: "Привіт", ru: "Привет", nl: "Hallo", pl: "Cześć", de: "Hallo", es: "Hola" },
+      "hallo": { uk: "Привіт", ru: "Привет", en: "Hello", pl: "Cześć", es: "Hola" },
+      "cześć": { uk: "Привіт", ru: "Привет", en: "Hello", nl: "Hallo", de: "Hallo", es: "Hola" },
+      "hola": { uk: "Привіт", ru: "Привет", en: "Hello", nl: "Hallo", pl: "Cześć", de: "Hallo" },
+      "як справи?": { ru: "Как дела?", en: "How are you?", nl: "Hoe gaat het?", pl: "Jak się masz?", de: "Wie geht es dir?", es: "¿Cómo estás?" },
+      "как дела?": { uk: "Як справи?", en: "How are you?", nl: "Hoe gaat het?", pl: "Jak się masz?", de: "Wie geht es dir?", es: "¿Cómo estás?" },
+      "дякую": { ru: "Спасибо", en: "Thank you", nl: "Dank je", pl: "Dziękuję", de: "Danke", es: "Gracias" },
+      "спасибо": { uk: "Дякую", en: "Thank you", nl: "Dank je", pl: "Dziękuję", de: "Danke", es: "Gracias" },
+      "thank you": { uk: "Дякую", ru: "Спасибо", nl: "Dank je", pl: "Dziękuję", de: "Danke", es: "Gracias" },
+      "dank je": { uk: "Дякую", ru: "Спасибо", en: "Thank you", pl: "Dziękuję", de: "Danke", es: "Gracias" },
+      "dziękuję": { uk: "Дякую", ru: "Спасибо", en: "Thank you", nl: "Dank je", de: "Danke", es: "Gracias" },
+      "danke": { uk: "Дякую", ru: "Спасибо", en: "Thank you", nl: "Dank je", pl: "Dziękuję", es: "Gracias" },
+      "gracias": { uk: "Дякую", ru: "Спасибо", en: "Thank you", nl: "Dank je", pl: "Dziękuję", de: "Danke" },
+      "так": { ru: "Да", en: "Yes", nl: "Ja", pl: "Tak", de: "Ja", es: "Sí" },
+      "да": { uk: "Так", en: "Yes", nl: "Ja", pl: "Tak", de: "Ja", es: "Sí" },
+      "ja": { uk: "Так", ru: "Да", en: "Yes", pl: "Tak", es: "Sí" },
+      "sí": { uk: "Так", ru: "Да", en: "Yes", nl: "Ja", pl: "Tak", de: "Ja" },
+      "ні": { ru: "Нет", en: "No", nl: "Nee", pl: "Nie", de: "Nein", es: "No" },
+      "нет": { uk: "Ні", en: "No", nl: "Nee", pl: "Nie", de: "Nein", es: "No" },
+      "nein": { uk: "Ні", ru: "Нет", en: "No", nl: "Nee", pl: "Nie", es: "No" },
+      "no": { uk: "Ні", ru: "Нет", nl: "Nee", pl: "Nie", de: "Nein" }
     };
 
     function loadUserDictionary() {
