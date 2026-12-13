@@ -13,7 +13,7 @@
     href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23081122'/%3E%3Crect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%237dd3fc' stroke-width='4'/%3E%3Ctext x='90' y='72' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='900'%3E%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%3C/text%3E%3Cdefs%3E%3ClinearGradient id='v10vGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%23ffd500'/%3E%3Cstop offset='100%25' stop-color='%23ffd500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='90' y='132' text-anchor='middle' fill='url(%23v10vGrad)' font-family='Arial,Helvetica,sans-serif' font-size='56' font-weight='900'%3EV10V%3C/text%3E%3C/svg%3E"
   />
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%20V10V%20%E2%80%94%20%D0%9F%D0%95%D0%A0%D0%95%D0%92%D0%9E%D0%94%20%D0%9E%D0%A2%20%D0%9B%D0%98%D0%A6%D0%90%20%D0%9A%20%D0%9B%D0%98%D0%A6%D0%A3%22%2C%22short_name%22%3A%22V10V%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23081122%22%2C%22theme_color%22%3A%22%23081122%22%7D" />
-  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (1.4.v5.7 lang)</title>
+  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (1.4.v5.8 lang)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Глубокая тёмно-синяя палитра и шрифт Arial во всех элементах (Версия 1.4) */
@@ -893,7 +893,7 @@
     }
   </style>
 </head>
-<body data-version="1.4.v5.7 lang">
+<body data-version="1.4.v5.8 lang">
   <!-- 1. Стартовый экран (Версия 1.4) -->
   <section id="startScreen" class="screen active">
     <div class="start-shell">
@@ -1113,7 +1113,7 @@
   <div class="modal-bg" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
     <div class="modal-box">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · 1.4.v5.7 lang · Словари и направления</h3>
+        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · 1.4.v5.8 lang · Словари и направления</h3>
         <button type="button" class="m-btn alt" id="btnCloseMenu">Закрыть</button>
       </div>
 
@@ -1163,7 +1163,9 @@
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3
     // =========================================================================
-    const APP_VERSION = "1.4.v5.7 lang";
+    const APP_VERSION = "1.4.v5.8 lang";
+    // Определяем iPhone / iPod отдельно от iPad, чтобы сохранить поведение на iPad без изменений
+    const IS_IPHONE_DEVICE = /iPhone|iPod/i.test(navigator.userAgent || "");
 
     const LANGS = {
       uk: {
@@ -1445,6 +1447,7 @@
     let currentFallbackAudio = null;
     let fallbackTimer = null;
     let voicesCache = [];
+    let lastTtsEndTime = 0;
 
     function clearFallbackTimer() {
       if (fallbackTimer !== null) {
@@ -1454,6 +1457,11 @@
     }
 
     function stopSpeech() {
+      const wasSpeaking = Boolean(
+        currentUtterance ||
+        currentFallbackAudio ||
+        ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending))
+      );
       clearFallbackTimer();
       if (currentFallbackAudio) {
         try {
@@ -1468,6 +1476,9 @@
         } catch (_) {}
       }
       currentUtterance = null;
+      if (wasSpeaking) {
+        lastTtsEndTime = performance.now();
+      }
     }
 
     function loadVoices() {
@@ -1526,6 +1537,7 @@
         const next = () => {
           if (idx >= chunks.length) {
             currentFallbackAudio = null;
+            lastTtsEndTime = performance.now();
             return;
           }
           const part = chunks[idx++];
@@ -1575,6 +1587,7 @@
           utter.onend = () => {
             clearFallbackTimer();
             if (currentUtterance === utter) currentUtterance = null;
+            lastTtsEndTime = performance.now();
           };
           utter.onerror = () => {
             clearFallbackTimer();
@@ -2536,14 +2549,33 @@
       recognizer = rec;
 
       // Фиксируем точный BCP-47 язык выбранной панели до запуска распознавания
+      // На iPhone WebKit зависает после первой фразы/озвучки при continuous = true, поэтому на iPhone ставим false с автоперезапуском
       rec.lang = targetLocale;
       rec.interimResults = true;
-      rec.continuous = true;
+      rec.continuous = !IS_IPHONE_DEVICE;
       rec.maxAlternatives = 1;
 
       let receivedSpeechInRun = false;
+      let startedInRun = false;
+      let startWatchdog = null;
+
+      if (IS_IPHONE_DEVICE) {
+        startWatchdog = setTimeout(() => {
+          startWatchdog = null;
+          if (startedInRun || token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
+          teardownRecognizer(rec);
+          if (recognizer === rec) recognizer = null;
+          restartAttempts += 1;
+          scheduleCleanRestart(side, langKey, token, idx, 260);
+        }, 1800);
+      }
 
       rec.onstart = () => {
+        if (startWatchdog !== null) {
+          clearTimeout(startWatchdog);
+          startWatchdog = null;
+        }
+        startedInRun = true;
         if (token !== sessionToken || whoSpeaking !== side) return;
         restartAttempts = 0;
         micPermissionGranted = true;
@@ -2585,6 +2617,10 @@
       };
 
       rec.onerror = (ev) => {
+        if (startWatchdog !== null) {
+          clearTimeout(startWatchdog);
+          startWatchdog = null;
+        }
         if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
         const errCode = ev && ev.error ? String(ev.error) : "unknown";
 
@@ -2638,6 +2674,10 @@
       };
 
       rec.onend = () => {
+        if (startWatchdog !== null) {
+          clearTimeout(startWatchdog);
+          startWatchdog = null;
+        }
         if (token !== sessionToken || whoSpeaking !== side || stoppingMic) return;
         if (interimText.trim()) {
           flushInterimToCommitted();
@@ -2770,9 +2810,17 @@
         return;
       }
 
-      // Запускаем SpeechRecognition напрямую в обработчике нажатия без параллельного getUserMedia,
-      // чтобы браузер (Safari / Chrome) не блокировал 2-ю, 3-ю и последующие фразы
-      startRecognizerInstance(side, langKey, token, 0);
+      // На iPhone после озвучки перевода (TTS) аудиосессии Safari нужно ~380 мс, чтобы переключиться с динамика обратно на микрофон
+      const sinceTtsMs = performance.now() - lastTtsEndTime;
+      const iosSettleDelay = IS_IPHONE_DEVICE && lastTtsEndTime > 0 && sinceTtsMs < 420
+        ? Math.max(220, Math.ceil(420 - sinceTtsMs))
+        : 0;
+
+      if (iosSettleDelay > 0) {
+        scheduleCleanRestart(side, langKey, token, 0, iosSettleDelay);
+      } else {
+        startRecognizerInstance(side, langKey, token, 0);
+      }
       startSignalMeter(side, token, langKey);
     }
 
@@ -3170,6 +3218,23 @@
         syncControlsVisualState();
       }
     });
+
+    if (IS_IPHONE_DEVICE) {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          stopSpeech();
+          if (whoSpeaking !== null) {
+            stopRecording(false);
+          }
+        }
+      });
+      window.addEventListener("pageshow", () => {
+        stopSpeech();
+        if (whoSpeaking !== null) {
+          stopRecording(false);
+        }
+      });
+    }
 
     window.addEventListener("online", async () => {
       if (!state.manualAiDisabled && document.getElementById("chatScreen").classList.contains("active")) {
