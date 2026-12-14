@@ -13,7 +13,7 @@
     href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23081122'/%3E%3Crect x='6' y='6' width='168' height='168' rx='33' fill='none' stroke='%237dd3fc' stroke-width='4'/%3E%3Ctext x='90' y='72' text-anchor='middle' fill='%23ffffff' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='900'%3E%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%3C/text%3E%3Cdefs%3E%3ClinearGradient id='v10vGrad' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%235bc2f2'/%3E%3Cstop offset='50%25' stop-color='%23ffd500'/%3E%3Cstop offset='100%25' stop-color='%23ffd500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='90' y='132' text-anchor='middle' fill='url(%23v10vGrad)' font-family='Arial,Helvetica,sans-serif' font-size='56' font-weight='900'%3EV10V%3C/text%3E%3C/svg%3E"
   />
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%9F%D0%95%D0%A6%D0%98%D0%90%D0%9B%D0%AC%D0%9D%D0%9E%20V10V%20%E2%80%94%20%D0%9F%D0%95%D0%A0%D0%95%D0%92%D0%9E%D0%94%20%D0%9E%D0%A2%20%D0%9B%D0%98%D0%A6%D0%90%20%D0%9A%20%D0%9B%D0%98%D0%A6%D0%A3%22%2C%22short_name%22%3A%22V10V%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23081122%22%2C%22theme_color%22%3A%22%23081122%22%7D" />
-  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (1.4.v5.8 lang)</title>
+  <title>СПЕЦИАЛЬНО V10V — ПЕРЕВОД ОТ ЛИЦА К ЛИЦУ (1.4.v5.9 lang)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Глубокая тёмно-синяя палитра и шрифт Arial во всех элементах (Версия 1.4) */
@@ -893,7 +893,7 @@
     }
   </style>
 </head>
-<body data-version="1.4.v5.8 lang">
+<body data-version="1.4.v5.9 lang">
   <!-- 1. Стартовый экран (Версия 1.4) -->
   <section id="startScreen" class="screen active">
     <div class="start-shell">
@@ -1113,7 +1113,7 @@
   <div class="modal-bg" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
     <div class="modal-box">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · 1.4.v5.8 lang · Словари и направления</h3>
+        <h3 id="menuModalTitle" class="text-base font-bold text-white">Меню · 1.4.v5.9 lang · Словари и направления</h3>
         <button type="button" class="m-btn alt" id="btnCloseMenu">Закрыть</button>
       </div>
 
@@ -1163,7 +1163,7 @@
     // =========================================================================
     // 1. КОНФИГУРАЦИЯ 5 ЯЗЫКОВ (uk, ru, en, nl, pl) И СЛОВАРЬ — ВЕРСИЯ 1.3
     // =========================================================================
-    const APP_VERSION = "1.4.v5.8 lang";
+    const APP_VERSION = "1.4.v5.9 lang";
     // Определяем iPhone / iPod отдельно от iPad, чтобы сохранить поведение на iPad без изменений
     const IS_IPHONE_DEVICE = /iPhone|iPod/i.test(navigator.userAgent || "");
 
@@ -1444,10 +1444,19 @@
     // 3. ОЗВУЧКА ПЕРЕВОДА (SPEECHSYNTHESIS + РЕЗЕРВНЫЙ АУДИО-ПОТОК)
     // =========================================================================
     let currentUtterance = null;
+    const pinnedUtterances = [];
     let currentFallbackAudio = null;
     let fallbackTimer = null;
     let voicesCache = [];
     let lastTtsEndTime = 0;
+
+    function pinUtterance(u) {
+      if (!u) return;
+      pinnedUtterances.push(u);
+      if (pinnedUtterances.length > 8) {
+        pinnedUtterances.shift();
+      }
+    }
 
     function clearFallbackTimer() {
       if (fallbackTimer !== null) {
@@ -1456,12 +1465,12 @@
       }
     }
 
-    function stopSpeech() {
-      const wasSpeaking = Boolean(
-        currentUtterance ||
-        currentFallbackAudio ||
-        ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending))
+    function stopSpeech(forceCancelSynth = true) {
+      const hasActiveSynth = Boolean(
+        "speechSynthesis" in window &&
+        (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused)
       );
+      const wasSpeaking = Boolean(currentUtterance || currentFallbackAudio || hasActiveSynth);
       clearFallbackTimer();
       if (currentFallbackAudio) {
         try {
@@ -1470,7 +1479,7 @@
         } catch (_) {}
         currentFallbackAudio = null;
       }
-      if ("speechSynthesis" in window) {
+      if ("speechSynthesis" in window && forceCancelSynth && hasActiveSynth) {
         try {
           window.speechSynthesis.cancel();
         } catch (_) {}
@@ -1562,14 +1571,29 @@
       const clean = (text || "").trim();
       if (!clean) return;
 
-      stopSpeech();
+      const wasActive = Boolean(
+        currentUtterance ||
+        currentFallbackAudio ||
+        ("speechSynthesis" in window &&
+          (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused))
+      );
+      stopSpeech(wasActive);
 
       const cfg = LANGS[langCode] || LANGS.ru;
       const voice = selectVoiceForLang(langCode);
 
-      if ("speechSynthesis" in window) {
+      const launchUtterance = () => {
+        if (!("speechSynthesis" in window)) {
+          if (navigator.onLine !== false) playFallbackAudio(clean, langCode);
+          return;
+        }
         try {
-          window.speechSynthesis.resume();
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+          } catch (_) {}
+
           const utter = new SpeechSynthesisUtterance(clean);
           utter.lang = voice ? voice.lang : cfg.bcp47;
           if (voice) utter.voice = voice;
@@ -1578,6 +1602,7 @@
           utter.volume = 1.0;
 
           currentUtterance = utter;
+          pinUtterance(utter);
           let started = false;
 
           utter.onstart = () => {
@@ -1592,6 +1617,7 @@
           utter.onerror = () => {
             clearFallbackTimer();
             if (currentUtterance === utter) currentUtterance = null;
+            lastTtsEndTime = performance.now();
             if (navigator.onLine !== false) {
               playFallbackAudio(clean, langCode);
             }
@@ -1599,6 +1625,7 @@
 
           window.speechSynthesis.speak(utter);
 
+          // На iPadOS/iOS WebKit speechSynthesis иногда молча зависает со 2-й фразы: если onstart не сработал за 650 мс, переключаемся на резервную озвучку
           fallbackTimer = setTimeout(() => {
             fallbackTimer = null;
             if (!started && currentUtterance === utter) {
@@ -1610,13 +1637,19 @@
                 playFallbackAudio(clean, langCode);
               }
             }
-          }, 800);
-          return;
-        } catch (_) {}
-      }
+          }, 650);
+        } catch (_) {
+          if (navigator.onLine !== false) {
+            playFallbackAudio(clean, langCode);
+          }
+        }
+      };
 
-      if (navigator.onLine !== false) {
-        playFallbackAudio(clean, langCode);
+      // В WebKit на iPad/iPhone вызов cancel() и speak() в одном тике часто блокирует следующую фразу
+      if (wasActive) {
+        setTimeout(launchUtterance, 70);
+      } else {
+        launchUtterance();
       }
     }
 
@@ -2665,11 +2698,22 @@
           flushInterimToCommitted();
         }
         restartAttempts += 1;
+        if (IS_IPHONE_DEVICE && restartAttempts > 4 && !receivedSpeechInRun) {
+          clearTimers();
+          stopCountdown();
+          setPanelStatus(
+            side,
+            "Safari заблокировал микрофон на iPhone (оранжевый значок микрофона у строки адреса). Разрешите микрофон в настройках сайта/Safari или используйте ввод текста и «Готово».",
+            "error"
+          );
+          stopRecording(false);
+          return;
+        }
         if (restartAttempts > 30) {
           restartAttempts = 1;
         }
         refreshYellowBox(side, langKey);
-        const delayMs = errCode === "network" ? Math.min(1000, 250 + restartAttempts * 100) : 120;
+        const delayMs = errCode === "network" ? Math.min(1000, 250 + restartAttempts * 100) : (IS_IPHONE_DEVICE ? 240 : 120);
         scheduleCleanRestart(side, langKey, token, idx, delayMs);
       };
 
